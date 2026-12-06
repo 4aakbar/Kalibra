@@ -46,10 +46,13 @@ export function Kenapa() {
   );
 }
 
+const BUBBLE_COLORS = ["bg-mint-soft", "bg-sky-soft", "bg-sun-soft", "bg-coral-soft", "bg-lav", "bg-white"];
+
 function SourceBubbles() {
   // null = still the original "where schedules live" bubble.
   // A string = replaced for good by a Kalibra feature.
   const [labels, setLabels] = useState<(string | null)[]>(() => SOURCE_BUBBLES.map(() => null));
+  const [colors, setColors] = useState<string[]>(() => SOURCE_BUBBLES.map((b) => b.bg));
   const next = useRef(0);
   const lastSwap = useRef<number[]>(SOURCE_BUBBLES.map(() => 0));
 
@@ -62,6 +65,14 @@ function SourceBubbles() {
     setLabels((l) => {
       const n = [...l];
       n[i] = label;
+      return n;
+    });
+    // New color each swap, different from this bubble's old color and its neighbors.
+    setColors((c) => {
+      const n = [...c];
+      const avoid = [c[i], c[i - 1], c[i + 1]];
+      const options = BUBBLE_COLORS.filter((x) => !avoid.includes(x));
+      n[i] = options[(next.current + i) % options.length];
       return n;
     });
   };
@@ -78,7 +89,7 @@ function SourceBubbles() {
               key={b.front}
               layout
               initial={{ opacity: 0, y: 12, rotate: 0 }}
-              whileInView={{ opacity: 1, y: 0, rotate: label ? 0 : b.rot }}
+              whileInView={{ opacity: 1, y: 0, rotate: b.rot }}
               viewport={{ once: true }}
               transition={{ duration: 0.45, ease: EASE, delay: label ? 0 : i * 0.08 }}
               style={{ perspective: 700 }}
@@ -100,18 +111,8 @@ function SourceBubbles() {
                   initial={label ? { rotateX: -90, opacity: 0 } : false}
                   animate={{ rotateX: 0, opacity: 1 }}
                   transition={{ duration: 0.4, ease: EASE }}
-                  className={
-                    label
-                      ? "flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-full border-2 border-brand bg-brand-soft px-4 py-2.5 text-[15px] font-semibold text-brand"
-                      : `flex min-h-[48px] items-center rounded-full border-2 border-ink ${b.bg} px-4 py-2.5 text-[15px] font-semibold text-ink`
-                  }
+                  className={`flex min-h-[48px] items-center whitespace-nowrap rounded-full border-2 border-ink ${colors[i]} px-4 py-2.5 text-[15px] font-semibold text-ink`}
                 >
-                  {label && (
-                    <svg viewBox="0 0 16 16" className="size-4 shrink-0" aria-hidden>
-                      <circle cx="8" cy="8" r="8" fill="#3B2BD0" />
-                      <path d="M4.6 8.2l2.2 2.2 4.6-4.6" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
-                    </svg>
-                  )}
                   {label ?? b.front}
                 </motion.span>
               </button>
@@ -119,21 +120,12 @@ function SourceBubbles() {
           );
         })}
       </ul>
-      <p className="mt-4 flex items-center gap-3 text-[13px] text-ink-500">
+      <p className="mt-4 text-[13px] text-ink-500">
         {replaced === 0
           ? "Arahkan kursor atau tap bubble-nya."
           : replaced < SOURCE_BUBBLES.length
             ? "Terus, ganti semuanya jadi fitur Kalibra."
             : "Nah, semua beres di satu aplikasi."}
-        {replaced > 0 && (
-          <button
-            type="button"
-            onClick={() => setLabels(SOURCE_BUBBLES.map(() => null))}
-            className="font-semibold text-brand underline-offset-2 hover:underline"
-          >
-            Ulangi
-          </button>
-        )}
       </p>
     </div>
   );
