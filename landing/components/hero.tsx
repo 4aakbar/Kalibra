@@ -1,0 +1,534 @@
+"use client";
+
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { HERO_CHECKS } from "@/lib/content";
+import { CheckCircle, EASE, SpeechBubble, WaitlistButton, catStyle, type Category } from "./ui";
+
+export function Hero() {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+  const { scrollY } = useScroll();
+  const parallax = useTransform(scrollY, [0, 800], [0, -160]);
+
+  const line = (i: number) => ({
+    initial: { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.55, ease: EASE, delay: 0.12 + i * 0.12 },
+  });
+
+  return (
+    <section
+      id="top"
+      ref={ref}
+      className="relative overflow-hidden bg-[linear-gradient(180deg,#F1EEFF_0%,#F6F2FA_45%,#FFF9F0_100%)] pt-28 md:pt-36"
+    >
+      <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pb-16 md:px-10 lg:grid-cols-[1fr_560px] lg:gap-6 lg:pb-20 xl:px-0">
+        <div className="relative z-10">
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE }}
+            className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-sun-soft px-4 py-1.5 text-[13px] font-medium text-ink sm:text-[14px]"
+          >
+            <span className="size-2 rounded-full bg-coral" />
+            Closed beta Q1 2027 · untuk mahasiswa Fasilkom UI
+          </motion.p>
+
+          <h1 className="mt-5 font-display text-[clamp(44px,6.4vw,84px)] font-extrabold leading-[0.98] tracking-[-0.035em] text-ink">
+            <motion.span className="block" {...line(0)}>
+              Ketik aja.
+            </motion.span>
+            <motion.span className="block" {...line(1)}>
+              Kalibra yang
+            </motion.span>
+            <motion.span className="block text-brand" {...line(2)}>
+              nyatet<span className="text-ink">.</span>
+            </motion.span>
+          </h1>
+
+          <motion.p
+            {...line(3)}
+            className="mt-6 max-w-[560px] text-[17px] leading-[1.55] text-ink-700 md:text-[20px]"
+          >
+            Asisten jadwal berbasis chat buat mahasiswa yang agendanya numpuk. Tulis{" "}
+            <span className="font-semibold text-ink">“Rapat BEM Kamis jam 7 malam”</span> pakai bahasa
+            sehari-hari, Kalibra ubah jadi jadwal di kalender lengkap dengan pengingat.
+          </motion.p>
+
+          <motion.div {...line(4)} className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
+            <WaitlistButton source="hero" className="btn btn-primary !min-h-[52px] !px-8" />
+            <a href="#sehari" className="btn btn-soft !min-h-[52px] !px-8">
+              Lihat cara kerja
+            </a>
+            <a href="#harga" className="link-grow ml-1 text-[15px]">
+              Lihat harga <span className="arrow">→</span>
+            </a>
+          </motion.div>
+
+          <motion.ul
+            {...line(5)}
+            className="mt-8 flex max-w-[600px] flex-wrap gap-x-6 gap-y-3 text-[14px] text-ink-700"
+          >
+            {HERO_CHECKS.map((c) => (
+              <li key={c} className="flex items-center gap-2">
+                <CheckCircle />
+                {c}
+              </li>
+            ))}
+          </motion.ul>
+        </div>
+
+        {/* Visual: scaled as one block so the composition stays intact */}
+        <div className="mx-auto h-[400px] w-[350px] sm:h-[512px] sm:w-[448px] lg:h-[640px] lg:w-[560px]">
+          <div className="relative h-[640px] w-[560px] origin-top-left scale-[0.625] sm:scale-[0.8] lg:scale-100">
+            <motion.div
+              style={reduce ? undefined : { y: parallax }}
+              className="absolute left-[70px] top-[60px] size-[440px] rounded-full bg-lav/80"
+              aria-hidden
+            />
+            <motion.div
+              style={reduce ? undefined : { y: parallax }}
+              className="absolute right-[0px] top-0 size-[120px] rounded-full bg-sun"
+              aria-hidden
+            />
+
+            <motion.div
+              initial={{ opacity: 0, y: 80, rotate: 10 }}
+              animate={{ opacity: 1, y: 0, rotate: 6 }}
+              transition={{ duration: 0.8, ease: EASE, delay: 0.35 }}
+              className="absolute left-[262px] top-[66px]"
+            >
+              <div className="float-b">
+                <CalendarPhone />
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 80, rotate: 0 }}
+              animate={{ opacity: 1, y: 0, rotate: -4 }}
+              transition={{ duration: 0.8, ease: EASE, delay: 0.2 }}
+              className="absolute left-[56px] top-[18px]"
+            >
+              <div className="float-a">
+                <ChatPhone />
+              </div>
+            </motion.div>
+
+            <KibbyHero />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function KibbyHero() {
+  const [wiggle, setWiggle] = useState(0);
+  return (
+    <div className="absolute left-0 top-[456px] z-20 w-[200px]">
+      <motion.button
+        type="button"
+        aria-label="Kibby, maskot Kalibra, melambai"
+        onMouseEnter={() => setWiggle((w) => w + 1)}
+        onFocus={() => setWiggle((w) => w + 1)}
+        onClick={() => setWiggle((w) => w + 1)}
+        whileHover={{ rotate: -6 }}
+        initial={{ opacity: 0, scale: 0.6 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.9 }}
+        className="ml-2 block cursor-pointer rounded-3xl"
+      >
+        <span className="float-kibby block">
+          <Image
+            src="/kibby-hai.png"
+            alt="Kibby, maskot Kalibra, melambai sambil bawa kalender"
+            width={130}
+            height={152}
+            priority
+          />
+        </span>
+      </motion.button>
+      <motion.div
+        key={wiggle}
+        initial={wiggle === 0 ? { opacity: 0, scale: 0.8, y: -6 } : { rotate: 0 }}
+        animate={wiggle === 0 ? { opacity: 1, scale: 1, y: 0 } : { rotate: [0, -4, 4, -2, 0] }}
+        transition={
+          wiggle === 0
+            ? { type: "spring", stiffness: 380, damping: 14, delay: 1.2 }
+            : { duration: 0.5 }
+        }
+        className="absolute left-[34px] top-[150px] w-[180px] origin-top-left"
+      >
+        <SpeechBubble tail="top-left">
+          Hello, I&apos;m Kibby!
+          <br />
+          Your personal assistant
+        </SpeechBubble>
+      </motion.div>
+    </div>
+  );
+}
+
+/* ---------------- Phones ---------------- */
+
+function PhoneShell({
+  w,
+  h,
+  children,
+}: {
+  w: number;
+  h: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      style={{ width: w, height: h }}
+      className="relative overflow-hidden rounded-[42px] border-[3px] border-ink bg-paper shadow-[8px_8px_0_#1B1740]"
+    >
+      <div className="flex items-center justify-between px-6 pt-3.5 text-[12px] font-semibold text-ink">
+        <span>9:41</span>
+        <span className="flex items-center gap-1" aria-hidden>
+          <span className="flex items-end gap-[2px]">
+            {[4, 6, 8, 10].map((hh) => (
+              <span key={hh} style={{ height: hh }} className="w-[3px] rounded-sm bg-ink" />
+            ))}
+          </span>
+          <span className="ml-1 h-[10px] w-[20px] rounded-[3px] border-[1.5px] border-ink p-[1px]">
+            <span className="block h-full w-3/4 rounded-[1px] bg-ink" />
+          </span>
+        </span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function TabBar({ active }: { active: "Kalender" | "Chat" }) {
+  return (
+    <div className="absolute inset-x-3 bottom-3 flex items-end justify-around rounded-[22px] border border-line bg-white px-2 pb-2 pt-1.5 text-[10.5px] text-ink-500">
+      <span className={`flex flex-col items-center gap-0.5 ${active === "Kalender" ? "font-semibold text-brand" : ""}`}>
+        <svg viewBox="0 0 20 20" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+          <rect x="3" y="4.5" width="14" height="12" rx="3" />
+          <path d="M3 8.5h14M7 3v3M13 3v3" strokeLinecap="round" />
+        </svg>
+        Kalender
+      </span>
+      <span className="-mt-5 flex flex-col items-center gap-0.5 font-semibold text-brand">
+        <span className="grid size-10 place-items-center rounded-full border-[3px] border-sun bg-brand text-white">
+          <svg viewBox="0 0 20 20" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+            <path d="M10 3.5c3.9 0 6.5 2.6 6.5 6s-2.6 6-6.5 6c-.9 0-1.8-.1-2.6-.4L4 16.2l.9-3A5.8 5.8 0 0 1 3.5 9.5c0-3.4 2.6-6 6.5-6z" strokeLinejoin="round" />
+          </svg>
+        </span>
+        Chat
+      </span>
+      <span className="relative flex flex-col items-center gap-0.5">
+        <svg viewBox="0 0 20 20" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+          <path d="M5 17V3.5M5 4h9l-2 3.2L14 10.5H5" strokeLinejoin="round" strokeLinecap="round" />
+        </svg>
+        <span className="absolute -right-1 -top-1 grid size-3.5 place-items-center rounded-full bg-coral text-[8px] font-bold text-white">
+          2
+        </span>
+        Deadline
+      </span>
+    </div>
+  );
+}
+
+const MSG1 = "Rapat BEM Kamis jam 3 sore";
+const MSG2 = "di ruang 2.2304 gedung baru, sampai jam 5";
+
+/** 0 blank · 1 typing1 · 2 dots · 3 kibby ask · 4 typing2 · 5 dots · 6 kibby draft · 7 draft card · 8 saved */
+function useChatDemo() {
+  const reduce = useReducedMotion();
+  const [phase, setPhase] = useState(8);
+  const [typed, setTyped] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (reduce) return;
+    let cancelled = false;
+    const wait = (ms: number) =>
+      new Promise<void>((res) => {
+        const tick = () => {
+          // Pause while the tab is hidden.
+          if (document.hidden) {
+            timer.current = setTimeout(tick, 400);
+            return;
+          }
+          timer.current = setTimeout(res, ms);
+        };
+        tick();
+      });
+    const typeOut = async (text: string) => {
+      for (let i = 1; i <= text.length && !cancelled; i++) {
+        setTyped(i);
+        await wait(30);
+      }
+    };
+    (async () => {
+      await wait(900);
+      while (!cancelled) {
+        setPhase(0);
+        setTyped(0);
+        await wait(500);
+        setPhase(1);
+        await typeOut(MSG1);
+        if (cancelled) break;
+        await wait(250);
+        setPhase(2);
+        await wait(600);
+        setPhase(3);
+        await wait(1000);
+        setTyped(0);
+        setPhase(4);
+        await typeOut(MSG2);
+        if (cancelled) break;
+        await wait(250);
+        setPhase(5);
+        await wait(600);
+        setPhase(6);
+        await wait(450);
+        setPhase(7);
+        await wait(1500);
+        setPhase(8);
+        await wait(4200);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [reduce]);
+
+  return { phase, typed };
+}
+
+function UserBubble({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="ml-auto max-w-[200px] rounded-[16px] rounded-br-[5px] bg-brand px-3 py-2 text-[11.5px] leading-snug text-white"
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function BotBubble({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="max-w-[200px] rounded-[16px] rounded-bl-[5px] border border-line bg-white px-3 py-2 text-[11.5px] leading-snug text-ink"
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function ChatPhone() {
+  const { phase, typed } = useChatDemo();
+  const saved = phase >= 8;
+
+  return (
+    <div className="relative">
+      <PhoneShell w={304} h={591}>
+        <div className="flex items-center gap-2.5 border-b border-line px-4 pb-3 pt-3">
+          <span className="grid size-8 place-items-center rounded-[10px] bg-brand text-white">
+            <svg viewBox="0 0 20 20" className="size-4" fill="currentColor" aria-hidden>
+              <path d="M10 2l1.6 4.4L16 8l-4.4 1.6L10 14l-1.6-4.4L4 8l4.4-1.6zM15.5 12.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" />
+            </svg>
+          </span>
+          <div className="flex-1">
+            <p className="text-[13px] font-bold leading-tight text-ink">Kalibra</p>
+            <p className="flex items-center gap-1 text-[10px] text-ink-500">
+              <span className="size-1.5 rounded-full bg-mint" /> Asisten jadwalmu · online
+            </p>
+          </div>
+          <span className="grid size-8 place-items-center rounded-[10px] border-2 border-ink bg-sun text-[10px] font-bold">
+            AA
+          </span>
+        </div>
+
+        <div
+          className="flex h-[388px] flex-col justify-end gap-2 overflow-hidden px-3.5 pb-2"
+          aria-label="Contoh percakapan: pengguna mengetik jadwal, Kalibra membuat draf"
+          role="img"
+        >
+          {phase >= 1 && <UserBubble>{phase === 1 ? MSG1.slice(0, typed) : MSG1}</UserBubble>}
+          {phase >= 3 && <BotBubble>Oke! Di mana, dan selesai jam berapa?</BotBubble>}
+          {phase >= 4 && <UserBubble>{phase === 4 ? MSG2.slice(0, typed) : MSG2}</UserBubble>}
+          {phase >= 6 && <BotBubble>Sip, ini drafnya. Cek dulu sebelum aku simpan ya:</BotBubble>}
+          {(phase === 2 || phase === 5) && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex w-fit items-center gap-1 rounded-[14px] rounded-bl-[5px] border border-line bg-white px-3 py-2.5"
+              aria-label="Kibby lagi ngetik"
+            >
+              {[0, 1, 2].map((i) => (
+                <span key={i} style={{ animationDelay: `${i * 0.15}s` }} className="typing-dot size-1.5 rounded-full bg-ink-500" />
+              ))}
+            </motion.div>
+          )}
+          {phase >= 7 && <DraftCard saved={saved} />}
+          {phase >= 7 && (
+            <p className="text-center text-[9.5px] text-ink-500">Tidak ada yang tersimpan sebelum kamu tekan Simpan.</p>
+          )}
+        </div>
+
+        <div className="mx-3.5 flex items-center gap-2 rounded-full border-[1.5px] border-ink bg-white py-1.5 pl-4 pr-1.5">
+          <span className="flex-1 text-[11px] text-ink-500">Ketik jadwalmu…</span>
+          <span className="grid size-7 place-items-center rounded-full bg-brand text-white">
+            <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden>
+              <path d="M2 8l11-5-3.5 12L7.5 9.2z" />
+            </svg>
+          </span>
+        </div>
+        <TabBar active="Chat" />
+      </PhoneShell>
+
+      {/* Reminder sticker, slides in like a notification after saving */}
+      <AnimatePresence>
+        {saved && (
+          <motion.div
+            key="sticker"
+            initial={{ opacity: 0, x: 60, rotate: 0 }}
+            animate={{ opacity: 1, x: 0, rotate: [0, -2, 2, -1, 3] }}
+            exit={{ opacity: 0, x: 40 }}
+            transition={{ duration: 0.6, ease: EASE }}
+            className="absolute -right-[180px] top-[504px] w-[195px] rounded-[14px] border-2 border-ink bg-coral px-4 py-2.5 text-white shadow-hard"
+            style={{ rotate: 3 }}
+          >
+            <p className="text-[11px] font-bold tracking-[0.06em]">PENGINGAT · 1 JAM LAGI</p>
+            <p className="font-display text-[19px] font-bold leading-tight">Rapat BEM, R. 2.2304</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function DraftCard({ saved }: { saved: boolean }) {
+  const row = (icon: React.ReactNode, text: string) => (
+    <p className="flex items-center gap-2 text-[11px] text-ink-700">
+      <span className="text-ink">{icon}</span>
+      {text}
+    </p>
+  );
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.96 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.35, ease: EASE }}
+      className="mx-auto w-[236px] rounded-[16px] border-2 border-brand bg-white p-3.5 shadow-[3px_3px_0_#3B2BD0]"
+    >
+      <p className="flex items-center gap-1 text-[9px] font-bold tracking-[0.08em] text-brand">✦ DRAF JADWAL</p>
+      <p className="mt-1.5 font-display text-[16px] font-bold text-ink">Rapat BEM Fasilkom</p>
+      <div className="mt-2 space-y-1.5">
+        {row("▢", "Kamis, 5 November 2026")}
+        {row("◷", "15.00 – 17.00")}
+        {row("⌖", "Ruang 2.2304, Gedung Baru")}
+        {row("♪", "Ingatkan 1 jam sebelumnya")}
+      </div>
+      <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-sun-soft px-2 py-0.5 text-[10px] font-medium">
+        <span className="size-1.5 rounded-full bg-sun" />
+        Organisasi
+      </span>
+      <div className="mt-2.5 grid grid-cols-2 gap-2">
+        <span className="grid h-8 place-items-center rounded-full bg-lav text-[11px] font-semibold text-brand">Edit</span>
+        <motion.span
+          animate={saved ? { scale: [1, 1.08, 1] } : { scale: 1 }}
+          transition={{ duration: 0.5 }}
+          className={`grid h-8 place-items-center rounded-full text-[11px] font-semibold text-white transition-colors ${
+            saved ? "bg-mint" : "bg-brand"
+          }`}
+        >
+          {saved ? "Tersimpan ✓" : "Simpan"}
+        </motion.span>
+      </div>
+    </motion.div>
+  );
+}
+
+const CAL_EVENTS: { d: number; s: number; e: number; t: string; c: Category }[] = [
+  { d: 0, s: 8, e: 10, t: "BasDat", c: "Kuliah" },
+  { d: 0, s: 13, e: 15, t: "Magang", c: "Magang" },
+  { d: 1, s: 9, e: 11, t: "PPD", c: "Kuliah" },
+  { d: 1, s: 15.5, e: 17, t: "Gym", c: "Pribadi" },
+  { d: 2, s: 8, e: 9, t: "Kuis Alin", c: "Tugas" },
+  { d: 2, s: 10, e: 12, t: "Magang", c: "Magang" },
+  { d: 3, s: 10, e: 12, t: "SDA", c: "Kuliah" },
+  { d: 3, s: 15, e: 17, t: "Rapat BEM", c: "Organisasi" },
+  { d: 4, s: 8, e: 10, t: "BasDat", c: "Kuliah" },
+  { d: 4, s: 10.5, e: 14, t: "Panitia", c: "Organisasi" },
+  { d: 4, s: 15, e: 16, t: "Daily", c: "Magang" },
+  { d: 6, s: 16, e: 17.5, t: "Futsal", c: "Pribadi" },
+];
+
+function CalendarPhone() {
+  const days = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+  const HOUR = 24;
+  const START = 7;
+  return (
+    <PhoneShell w={277} h={524}>
+      <div className="px-4 pt-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-[8.5px] font-bold tracking-[0.08em] text-ink-500">KALENDER · 2026</p>
+            <p className="font-display text-[19px] font-bold leading-tight">November</p>
+          </div>
+          <span className="grid size-7 place-items-center rounded-[8px] border-2 border-ink bg-sun text-[9px] font-bold">AA</span>
+        </div>
+        <div className="mt-2.5 grid grid-cols-3 rounded-full bg-line/70 p-0.5 text-center text-[10px] font-medium">
+          <span className="py-1">Hari</span>
+          <span className="rounded-full bg-ink py-1 text-white">Minggu</span>
+          <span className="py-1">Bulan</span>
+        </div>
+        <div className="mt-2.5 grid grid-cols-7 text-center">
+          {days.map((d, i) => (
+            <div key={d} className={`mx-auto rounded-[9px] px-1 py-1 ${i === 3 ? "bg-brand text-white" : ""}`}>
+              <p className={`text-[8.5px] ${i === 3 ? "text-white/80" : "text-ink-500"}`}>{d}</p>
+              <p className="text-[12px] font-bold">{i + 2}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="relative mx-2 mt-2 h-[312px] overflow-hidden" aria-hidden>
+        {Array.from({ length: 13 }).map((_, i) => (
+          <div key={i} style={{ top: i * HOUR }} className="absolute inset-x-0 flex items-center gap-1">
+            <span className="w-6 text-[7.5px] text-ink-500">{String(START + i).padStart(2, "0")}.00</span>
+            <span className="h-px flex-1 bg-line" />
+          </div>
+        ))}
+        <div className="absolute bottom-0 left-[28px] right-0 top-0 grid grid-cols-7">
+          {days.map((_, d) => (
+            <div key={d} className={`relative ${d === 3 ? "bg-brand/5" : ""}`}>
+              {CAL_EVENTS.filter((ev) => ev.d === d).map((ev) => {
+                const s = catStyle(ev.c);
+                return (
+                  <span
+                    key={ev.t + ev.s}
+                    style={{ top: (ev.s - START) * HOUR + 4, height: (ev.e - ev.s) * HOUR - 2 }}
+                    className={`absolute inset-x-[2px] overflow-hidden rounded-[5px] border-l-2 ${s.bg} px-[3px] py-[2px] text-[7px] font-semibold leading-tight text-ink`}
+                  >
+                    <span className={`absolute inset-y-0 left-0 w-[2px] ${s.bar}`} />
+                    {ev.t}
+                  </span>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+        <div style={{ top: 6.3 * HOUR }} className="absolute left-[28px] right-0 flex items-center">
+          <span className="size-1.5 rounded-full bg-coral" />
+          <span className="h-[1.5px] flex-1 bg-coral" />
+        </div>
+      </div>
+      <TabBar active="Kalender" />
+    </PhoneShell>
+  );
+}
