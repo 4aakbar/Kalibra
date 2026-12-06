@@ -219,10 +219,10 @@ function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) 
         >
           <span className={`block ${open || reduce ? "" : "kibby-peek"}`}>
             <Image
-              src="/kibby-melambai.png"
+              src="/kibby-melambai-hd.png"
               alt=""
-              width={522}
-              height={566}
+              width={996}
+              height={1080}
               sizes="250px"
               className="h-auto w-full transition-transform duration-300 group-hover:-translate-y-1"
               priority

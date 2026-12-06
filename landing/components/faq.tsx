@@ -7,10 +7,10 @@ import { FAQS } from "@/lib/content";
 import { EASE, Reveal, SpeechBubble } from "./ui";
 
 const POSES = [
-  { src: "/kibby-merayakan.png", alt: "Kibby merayakan" },
-  { src: "/kibby-melambai.png", alt: "Kibby menunjuk ke jawaban" },
-  { src: "/kibby-hai.png", alt: "Kibby bawa kalender" },
-  { src: "/kibby-dadah.png", alt: "Kibby melambai" },
+  { src: "/kibby-merayakan-hd.png", alt: "Kibby merayakan" },
+  { src: "/kibby-melambai-hd.png", alt: "Kibby menunjuk ke jawaban" },
+  { src: "/kibby-hai-hd.png", alt: "Kibby bawa kalender" },
+  { src: "/kibby-dadah-hd.png", alt: "Kibby melambai" },
 ];
 
 const HINT = "Klik pertanyaannya, nanti Kibby yang jawab di sini!";
@@ -32,7 +32,7 @@ export function Faq() {
   };
 
   const answer = active === null ? null : FAQS[active].a;
-  const kibby = pose < 0 ? { src: "/kibby-mikir.png", alt: "Kibby lagi mikir" } : POSES[pose % POSES.length];
+  const kibby = pose < 0 ? { src: "/kibby-mikir-hd.png", alt: "Kibby lagi mikir" } : POSES[pose % POSES.length];
 
   return (
     <section id="faq" className="relative bg-[linear-gradient(180deg,#F7F2F6_0%,#FFF9F0_40%,#FFFAF3_100%)] py-16 md:py-20">
