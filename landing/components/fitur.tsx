@@ -78,7 +78,7 @@ function FeatureCard({
         transition={{ duration: 0.2 }}
         className="card-hard flex h-full flex-col overflow-hidden hover:!shadow-[9px_9px_0_#1B1740]"
       >
-        <div className={`flex h-[300px] items-center justify-center border-b-2 border-ink px-6 md:h-[368px] ${demoBg}`}>
+        <div className={`flex min-h-[300px] items-center justify-center border-b-2 border-ink px-5 py-8 sm:px-6 md:min-h-[404px] ${demoBg}`}>
           {children}
         </div>
         <div className="flex-1 p-7">
