@@ -6,9 +6,17 @@ import { useEffect, useRef, useState } from "react";
 import { FAQS } from "@/lib/content";
 import { EASE, Reveal, SpeechBubble } from "./ui";
 
+const POSES = [
+  { src: "/kibby-merayakan.png", alt: "Kibby merayakan" },
+  { src: "/kibby-melambai.png", alt: "Kibby menunjuk ke jawaban" },
+  { src: "/kibby-hai.png", alt: "Kibby bawa kalender" },
+  { src: "/kibby-dadah.png", alt: "Kibby melambai" },
+];
+
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   const [nah, setNah] = useState(false);
+  const [pose, setPose] = useState(-1);
   const t = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => () => clearTimeout(t.current), []);
@@ -16,6 +24,7 @@ export function Faq() {
   const toggle = (i: number) => {
     const next = open === i ? null : i;
     setOpen(next);
+    setPose((p) => (next === null ? -1 : p + 1));
     if (next !== null) {
       setNah(true);
       clearTimeout(t.current);
@@ -32,14 +41,25 @@ export function Faq() {
             <h2 className="h-section mt-4 max-w-[400px] text-ink lg:!text-[48px]">Masih ada yang bikin ragu?</h2>
           </Reveal>
           <div className="relative mt-6 flex h-[200px] items-end lg:mt-10 lg:h-[330px]">
-            <div className="float-kibby relative">
-              <Image
-                src="/kibby-mikir.png"
-                alt="Kibby lagi mikir"
-                width={287}
-                height={332}
-                className="h-[190px] w-auto lg:h-[320px]"
-              />
+            <div className="float-kibby relative h-[190px] w-[170px] lg:h-[320px] lg:w-[290px]">
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={pose < 0 ? "mikir" : POSES[pose % POSES.length].src}
+                  initial={{ opacity: 0, scale: 0.9, y: 8 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 20 }}
+                  className="absolute inset-0 origin-bottom"
+                >
+                  <Image
+                    src={pose < 0 ? "/kibby-mikir.png" : POSES[pose % POSES.length].src}
+                    alt={pose < 0 ? "Kibby lagi mikir" : POSES[pose % POSES.length].alt}
+                    fill
+                    sizes="(min-width: 1024px) 290px, 170px"
+                    className="object-contain object-bottom"
+                  />
+                </motion.div>
+              </AnimatePresence>
             </div>
             <span
               className="absolute bottom-0 left-[30px] h-3 w-[120px] rounded-[50%] bg-ink/10 blur-[2px] lg:w-[190px]"

@@ -47,94 +47,94 @@ export function Kenapa() {
 }
 
 function SourceBubbles() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
-  const reduce = useReducedMotion();
-  const [flipped, setFlipped] = useState<boolean[]>(() => SOURCE_BUBBLES.map(() => false));
-  // Each bubble shows a different Kalibra feature every time it flips.
-  const [labels, setLabels] = useState<string[]>(() => SOURCE_BUBBLES.map((_, i) => FEATURE_POOL[i]));
-  const next = useRef(SOURCE_BUBBLES.length);
-  const leaveTimers = useRef<(ReturnType<typeof setTimeout> | undefined)[]>([]);
+  // null = still the original "where schedules live" bubble.
+  // A string = replaced for good by a Kalibra feature.
+  const [labels, setLabels] = useState<(string | null)[]>(() => SOURCE_BUBBLES.map(() => null));
+  const next = useRef(0);
+  const lastSwap = useRef<number[]>(SOURCE_BUBBLES.map(() => 0));
 
-  const set = (i: number, v: boolean) => {
-    if (v) {
-      const label = FEATURE_POOL[next.current % FEATURE_POOL.length];
-      next.current += 1;
-      setLabels((l) => {
-        const n = [...l];
-        n[i] = label;
-        return n;
-      });
-    }
-    setFlipped((f) => {
-      if (f[i] === v) return f;
-      const n = [...f];
-      n[i] = v;
+  const swap = (i: number, now: number) => {
+    // Ignore the extra mouseenter fired when the row reflows under the cursor.
+    if (now - lastSwap.current[i] < 700) return;
+    lastSwap.current[i] = now;
+    const label = FEATURE_POOL[next.current % FEATURE_POOL.length];
+    next.current += 1;
+    setLabels((l) => {
+      const n = [...l];
+      n[i] = label;
       return n;
     });
   };
 
-  // One-time hint: flip each bubble in turn, then back.
-  useEffect(() => {
-    if (!inView || reduce) return;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    SOURCE_BUBBLES.forEach((_, i) => {
-      timers.push(setTimeout(() => setFlipped((f) => f.map((v, j) => (j === i ? true : v))), 400 + i * 150));
-      timers.push(setTimeout(() => setFlipped((f) => f.map((v, j) => (j === i ? false : v))), 1500 + i * 150));
-    });
-    return () => timers.forEach(clearTimeout);
-  }, [inView, reduce]);
+  const replaced = labels.filter(Boolean).length;
 
   return (
-    <div ref={ref}>
-      <ul className="flex max-w-[460px] flex-wrap gap-3" aria-label="Tempat jadwal biasanya berceceran. Klik untuk lihat fitur Kalibra.">
-        {SOURCE_BUBBLES.map((b, i) => (
-          <motion.li
-            key={b.front}
-            initial={{ opacity: 0, y: 12, rotate: 0 }}
-            whileInView={{ opacity: 1, y: 0, rotate: b.rot }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.45, ease: EASE, delay: i * 0.08 }}
-            className="relative"
-            style={{ zIndex: flipped[i] ? 10 : 0 }}
-          >
-            <button
-              type="button"
-              className="flip block text-left"
-              data-flipped={flipped[i]}
-              aria-pressed={flipped[i]}
-              aria-label={`${b.front}. ${flipped[i] ? `Fitur Kalibra: ${labels[i]}` : "Klik buat lihat fitur Kalibra"}`}
-              onMouseEnter={() => {
-                clearTimeout(leaveTimers.current[i]);
-                if (!flipped[i]) set(i, true);
-              }}
-              onMouseLeave={() => {
-                leaveTimers.current[i] = setTimeout(() => set(i, false), 300);
-              }}
-              onClick={(e) => {
-                // Touch / keyboard: toggle. Mouse already flipped on hover.
-                if (e.detail === 0 || window.matchMedia("(hover: none)").matches) set(i, !flipped[i]);
-              }}
+    <div>
+      <ul className="flex max-w-[460px] flex-wrap gap-3" aria-label="Tempat jadwal biasanya berceceran. Arahkan kursor atau tap buat ganti jadi fitur Kalibra.">
+        {SOURCE_BUBBLES.map((b, i) => {
+          const label = labels[i];
+          return (
+            <motion.li
+              key={b.front}
+              layout
+              initial={{ opacity: 0, y: 12, rotate: 0 }}
+              whileInView={{ opacity: 1, y: 0, rotate: label ? 0 : b.rot }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.45, ease: EASE, delay: label ? 0 : i * 0.08 }}
+              style={{ perspective: 700 }}
             >
-              <span className="flip-inner">
-                <span
-                  className={`flex min-h-[48px] items-center rounded-full border-2 border-ink ${b.bg} px-4 py-2.5 text-[15px] font-semibold text-ink`}
+              <button
+                type="button"
+                className="block text-left"
+                aria-label={label ? `Fitur Kalibra: ${label}. Klik buat fitur lain.` : `${b.front}. Klik buat ganti jadi fitur Kalibra.`}
+                onMouseEnter={(e) => {
+                  if (!window.matchMedia("(hover: none)").matches) swap(i, e.timeStamp);
+                }}
+                onClick={(e) => {
+                  // Touch and keyboard swap on tap / Enter. Mouse already swapped on hover.
+                  if (e.detail === 0 || window.matchMedia("(hover: none)").matches) swap(i, e.timeStamp);
+                }}
+              >
+                <motion.span
+                  key={label ?? "source"}
+                  initial={label ? { rotateX: -90, opacity: 0 } : false}
+                  animate={{ rotateX: 0, opacity: 1 }}
+                  transition={{ duration: 0.4, ease: EASE }}
+                  className={
+                    label
+                      ? "flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-full border-2 border-brand bg-brand-soft px-4 py-2.5 text-[15px] font-semibold text-brand"
+                      : `flex min-h-[48px] items-center rounded-full border-2 border-ink ${b.bg} px-4 py-2.5 text-[15px] font-semibold text-ink`
+                  }
                 >
-                  {b.front}
-                </span>
-                <span className="flip-back flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-full border-2 border-brand bg-brand-soft px-4 py-2.5 text-[15px] font-semibold text-brand">
-                  <svg viewBox="0 0 16 16" className="size-4 shrink-0" aria-hidden>
-                    <circle cx="8" cy="8" r="8" fill="#3B2BD0" />
-                    <path d="M4.6 8.2l2.2 2.2 4.6-4.6" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
-                  </svg>
-                  {labels[i]}
-                </span>
-              </span>
-            </button>
-          </motion.li>
-        ))}
+                  {label && (
+                    <svg viewBox="0 0 16 16" className="size-4 shrink-0" aria-hidden>
+                      <circle cx="8" cy="8" r="8" fill="#3B2BD0" />
+                      <path d="M4.6 8.2l2.2 2.2 4.6-4.6" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+                    </svg>
+                  )}
+                  {label ?? b.front}
+                </motion.span>
+              </button>
+            </motion.li>
+          );
+        })}
       </ul>
-      <p className="mt-4 text-[13px] text-ink-500">Arahkan kursor atau tap bubble-nya.</p>
+      <p className="mt-4 flex items-center gap-3 text-[13px] text-ink-500">
+        {replaced === 0
+          ? "Arahkan kursor atau tap bubble-nya."
+          : replaced < SOURCE_BUBBLES.length
+            ? "Terus, ganti semuanya jadi fitur Kalibra."
+            : "Nah, semua beres di satu aplikasi."}
+        {replaced > 0 && (
+          <button
+            type="button"
+            onClick={() => setLabels(SOURCE_BUBBLES.map(() => null))}
+            className="font-semibold text-brand underline-offset-2 hover:underline"
+          >
+            Ulangi
+          </button>
+        )}
+      </p>
     </div>
   );
 }
