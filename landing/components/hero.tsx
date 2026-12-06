@@ -11,6 +11,7 @@ export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const { scrollY } = useScroll();
   const parallax = useTransform(scrollY, [0, 800], [0, -160]);
+  const [kibbyOpen, setKibbyOpen] = useState(false);
 
   const line = (i: number) => ({
     initial: { opacity: 0, y: 24 },
@@ -24,7 +25,7 @@ export function Hero() {
       ref={ref}
       className="relative overflow-hidden bg-[linear-gradient(180deg,#F1EEFF_0%,#F6F2FA_45%,#FFF9F0_100%)] pt-28 md:pt-36 short:md:pt-28 tiny:md:pt-24"
     >
-      <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pb-16 md:px-10 lg:grid-cols-[minmax(0,1fr)_130px_auto] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_200px_auto] micro:xl:grid-cols-[minmax(0,1fr)_170px_auto] lg:pb-20 short:lg:pb-12 xl:px-0">
+      <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pb-16 md:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-6 lg:pb-20 short:lg:pb-12 xl:px-0">
         <div className="relative z-10">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
@@ -80,13 +81,8 @@ export function Hero() {
           </motion.ul>
         </div>
 
-        {/* Desktop: Kibby gets its own column between the text and the phones */}
-        <div className="hidden self-end pb-2 lg:block micro:pb-8">
-          <KibbyHero desktop />
-        </div>
-
         {/* Visual: scaled as one block so the composition stays intact.
-            On desktop the empty strip left of the chat phone is pulled under Kibby's column
+            On desktop the empty strip left of the chat phone is pulled into the gap
             and the phones may bleed a little past the container on the right. */}
         <div className="mx-auto h-[400px] w-[350px] sm:h-[512px] sm:w-[448px] lg:mx-0 lg:-ml-[45px] lg:-mr-[30px] lg:h-[488px] lg:w-[448px] xl:-ml-[56px] xl:-mr-[56px] xl:h-[610px] xl:w-[560px] micro:xl:-ml-[49px] micro:xl:h-[537px] micro:xl:w-[493px]">
           <div className="relative h-[640px] w-[560px] origin-top-left scale-[0.625] sm:scale-[0.8] xl:scale-100 micro:xl:scale-[0.88]">
@@ -95,12 +91,14 @@ export function Hero() {
               className="absolute left-[70px] top-[60px] size-[440px] rounded-full bg-lav/80"
               aria-hidden
             />
-            <motion.div
-              style={reduce ? undefined : { y: parallax }}
-              className="absolute right-[0px] top-0 size-[120px] rounded-full bg-sun"
-              aria-hidden
-            />
+            <KibbyPeek open={kibbyOpen} onToggle={() => setKibbyOpen((o) => !o)} />
 
+            {/* Phones slide left when Kibby comes out of the sun */}
+            <motion.div
+              className="pointer-events-none absolute inset-0 z-10 [&>*]:pointer-events-auto"
+              animate={{ x: kibbyOpen ? -90 : 0 }}
+              transition={{ duration: reduce ? 0 : 0.6, ease: EASE }}
+            >
             <motion.div
               initial={{ opacity: 0, y: 80, rotate: 10 }}
               animate={{ opacity: 1, y: 0, rotate: 6 }}
@@ -123,9 +121,7 @@ export function Hero() {
               </div>
             </motion.div>
 
-            <div className="lg:hidden">
-              <KibbyHero />
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>
@@ -133,52 +129,120 @@ export function Hero() {
   );
 }
 
-function KibbyHero({ desktop = false }: { desktop?: boolean }) {
-  const [wiggle, setWiggle] = useState(0);
+/**
+ * Kibby peeks out of the sun behind the calendar phone. Clicking (or Enter/Space)
+ * grows the sun, slides the phones left and shows Kibby with a hello bubble.
+ * All coordinates are in the 560×640 hero composition.
+ */
+function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const reduce = useReducedMotion();
+  // Keep the sun above the phones until it has shrunk back behind them.
+  const [raised, setRaised] = useState(false);
+  // Below xl the composition is scaled down, so the big sun sits a bit further left to stay on screen.
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1279px)");
+    const update = () => setNarrow(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  const openLeft = narrow ? 222 : 262;
+  const t = (d: number, delay = 0) => ({ duration: reduce ? 0 : d, ease: EASE, delay: reduce ? 0 : delay });
+
   return (
-    <div className={desktop ? "relative z-20 flex w-full flex-col items-center" : "absolute left-0 top-[456px] z-20 w-[200px]"}>
+    <>
       <motion.button
         type="button"
-        aria-label="Kibby, maskot Kalibra, melambai"
-        onMouseEnter={() => setWiggle((w) => w + 1)}
-        onFocus={() => setWiggle((w) => w + 1)}
-        onClick={() => setWiggle((w) => w + 1)}
-        whileHover={{ rotate: -6 }}
+        onClick={() => {
+          if (!open) setRaised(true);
+          onToggle();
+        }}
+        aria-expanded={open}
+        aria-controls="kibby-hello"
+        aria-label={open ? "Sembunyiin Kibby lagi" : "Kenalan sama Kibby, maskot Kalibra"}
         initial={{ opacity: 0, scale: 0.6 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.9 }}
-        className={desktop ? "block w-full cursor-pointer rounded-3xl" : "ml-2 block cursor-pointer rounded-3xl"}
-      >
-        <span className="float-kibby block">
-          <Image
-            src="/kibby-hai.png"
-            alt="Kibby, maskot Kalibra, melambai sambil bawa kalender"
-            width={518}
-            height={598}
-            sizes={desktop ? "200px" : "130px"}
-            className={desktop ? "h-auto w-full" : "h-[152px] w-[130px]"}
-            priority
-          />
-        </span>
-      </motion.button>
-      <motion.div
-        key={wiggle}
-        initial={wiggle === 0 ? { opacity: 0, scale: 0.8, y: -6 } : { rotate: 0 }}
-        animate={wiggle === 0 ? { opacity: 1, scale: 1, y: 0 } : { rotate: [0, -4, 4, -2, 0] }}
-        transition={
-          wiggle === 0
-            ? { type: "spring", stiffness: 380, damping: 14, delay: 1.2 }
-            : { duration: 0.5 }
+        animate={
+          open
+            ? { opacity: 1, scale: 1, left: openLeft, top: 40, width: 330, height: 330 }
+            : { opacity: 1, scale: 1, left: 440, top: 0, width: 120, height: 120 }
         }
-        className={desktop ? "relative -mt-1 w-max origin-top" : "absolute left-[34px] top-[150px] w-[180px] origin-top-left"}
+        transition={{ ...t(0.6), opacity: t(0.4, 0.5), scale: t(0.5, 0.5) }}
+        onAnimationComplete={() => {
+          if (!open) setRaised(false);
+        }}
+        style={{ borderRadius: "50%" }}
+        className={`group absolute cursor-pointer overflow-hidden rounded-full bg-sun outline-offset-4 focus-visible:outline-[3px] focus-visible:outline-brand ${
+          raised || open ? "z-20" : "z-0"
+        }`}
       >
-        <SpeechBubble tail={desktop ? "top" : "top-left"} className={desktop ? "whitespace-nowrap text-center" : ""}>
-          Hello, I&apos;m Kibby!
-          <br />
-          Your personal assistant
-        </SpeechBubble>
-      </motion.div>
-    </div>
+        <motion.span
+          className="absolute block"
+          animate={
+            open
+              ? { left: 40, top: 46, width: 250, rotate: 0 }
+              : { left: 18, top: 24, width: 92, rotate: -10 }
+          }
+          transition={t(0.6)}
+        >
+          <span className={`block ${open || reduce ? "" : "kibby-peek"}`}>
+            <Image
+              src="/kibby-melambai.png"
+              alt=""
+              width={522}
+              height={566}
+              sizes="250px"
+              className="h-auto w-full transition-transform duration-300 group-hover:-translate-y-1"
+              priority
+            />
+          </span>
+        </motion.span>
+      </motion.button>
+
+      {/* Hint chip, right next to Kibby's head */}
+      <AnimatePresence>
+        {!open && (
+          <motion.button
+            type="button"
+            tabIndex={-1}
+            aria-hidden
+            onClick={() => {
+              setRaised(true);
+              onToggle();
+            }}
+            initial={{ opacity: 0, x: 12, rotate: -3 }}
+            animate={{ opacity: 1, x: 0, rotate: -3 }}
+            exit={{ opacity: 0, x: 12, transition: t(0.2) }}
+            transition={t(0.4, 1.4)}
+            className="absolute right-[112px] top-[38px] z-30 cursor-pointer whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[19px] font-semibold text-white shadow-hard sm:px-3 sm:py-1.5 sm:text-[16px] xl:px-2.5 xl:py-1 xl:text-[13px]"
+          >
+            <span className={reduce ? "" : "chip-nudge inline-block"}>psst… klik aku</span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      {/* Hello bubble under the big sun */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="kibby-hello"
+            role="status"
+            initial={{ opacity: 0, y: -8, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, transition: t(0.15) }}
+            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 18, delay: 0.45 }}
+            style={{ left: openLeft + 68 }}
+            className="absolute top-[384px] z-30 origin-top"
+          >
+            <SpeechBubble tail="top" className="whitespace-nowrap text-[20px]! sm:text-[16px]! xl:text-[13px]!">
+              Hello, I&apos;m Kibby!
+              <br />
+              Your personal assistant
+            </SpeechBubble>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 
