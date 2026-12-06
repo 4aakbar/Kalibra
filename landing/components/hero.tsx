@@ -260,8 +260,10 @@ function KibbyPeek({
       : { duration: 0.6, ease: EASE };
 
   const sunBox = end ? SUN_END : SUN_OPEN;
-  const BUBBLE_W = 300;
-  const bubbleLeft = sunBox.left + sunBox.width / 2 - BUBBLE_W / 2;
+  const BUBBLE_W = 280;
+  const sunCenter = sunBox.left + sunBox.width / 2;
+  // Keep the bubble (and the arrow right of it) inside the screen on smaller laptops.
+  const bubbleLeft = Math.min(sunCenter - BUBBLE_W / 2, 505 - BUBBLE_W);
   const bubbleTop = sunBox.top + sunBox.height + 14;
   const line = KIBBY_TOUR[step];
 
@@ -353,8 +355,12 @@ function KibbyPeek({
             style={{ width: BUBBLE_W }}
             className="absolute z-30 origin-top"
           >
-            <SpeechBubble tail="top" className="text-[20px]! sm:text-[16px]! xl:text-[13px]! !px-4 !py-3">
-              <div aria-live="polite" className="min-h-[3.9em]">
+            <SpeechBubble
+              tail="top"
+              tailStyle={{ left: sunCenter - bubbleLeft, marginLeft: -8 }}
+              className="text-[20px]! sm:text-[16px]! xl:text-[13px]! !px-4 !py-3"
+            >
+              <div aria-live="polite">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.p
                     key={step}
@@ -368,11 +374,6 @@ function KibbyPeek({
                         {line.text}
                         {line.ex && <em className="font-semibold text-brand">“{line.ex}”</em>}
                         {line.after}
-                        {line.pro && (
-                          <span className="ml-1.5 inline-block rounded-full bg-brand px-1.5 py-px align-[1px] text-[0.75em] font-bold text-white">
-                            Pro
-                          </span>
-                        )}
                       </>
                     ) : (
                       <>
@@ -388,34 +389,51 @@ function KibbyPeek({
                 </AnimatePresence>
               </div>
 
-              <div className="mt-2.5 flex items-center justify-between gap-3">
-                <span className="flex gap-[3px]" aria-hidden>
-                  {Array.from({ length: TOUR_LAST + 1 }, (_, i) => (
-                    <span
-                      key={i}
-                      className={`h-[0.4em] rounded-full transition-all duration-300 ${
-                        i === step ? "w-[1.1em] bg-brand" : "w-[0.4em] bg-ink/20"
-                      }`}
-                    />
-                  ))}
-                </span>
-                <span className="sr-only">
-                  Slide {step + 1} dari {TOUR_LAST + 1}
-                </span>
-                <button
-                  type="button"
-                  aria-label={end ? "Ulang tur Kibby dari awal" : "Lanjut"}
-                  onClick={() => goTo(end ? 0 : step + 1)}
-                  className="shrink-0 cursor-pointer rounded-full bg-ink px-[0.9em] py-[0.35em] text-[0.92em] font-semibold text-white transition-colors hover:bg-brand focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand"
-                >
-                  {end ? "Ulang ↺" : "Lanjut →"}
-                </button>
-              </div>
+              <span className="sr-only">
+                Slide {step + 1} dari {TOUR_LAST + 1}
+              </span>
             </SpeechBubble>
+
+            {/* Back / next arrows beside the bubble */}
+            <TourArrow dir="prev" hidden={step === 0} onClick={() => goTo(step - 1)} />
+            <TourArrow
+              dir="next"
+              label={end ? "Ulang tur Kibby dari awal" : "Lanjut"}
+              onClick={() => goTo(end ? 0 : step + 1)}
+            />
           </motion.div>
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+function TourArrow({
+  dir,
+  label,
+  hidden = false,
+  onClick,
+}: {
+  dir: "prev" | "next";
+  label?: string;
+  hidden?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label ?? (dir === "prev" ? "Sebelumnya" : "Lanjut")}
+      tabIndex={hidden ? -1 : 0}
+      aria-hidden={hidden || undefined}
+      className={`absolute top-1/2 grid size-[52px] -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/70 text-ink/60 shadow-[0_2px_10px_rgba(27,23,64,0.12)] backdrop-blur-sm transition-[opacity,color,background-color] duration-200 hover:bg-white/90 hover:text-brand focus-visible:outline-[3px] focus-visible:outline-brand sm:size-[44px] xl:size-[36px] ${
+        dir === "prev" ? "-left-[64px] sm:-left-[52px] xl:-left-[44px]" : "-right-[64px] sm:-right-[52px] xl:-right-[44px]"
+      } ${hidden ? "pointer-events-none opacity-0" : "opacity-100"}`}
+    >
+      <svg viewBox="0 0 20 20" className="size-1/2" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {dir === "prev" ? <path d="M12.5 4.5 7 10l5.5 5.5" /> : <path d="M7.5 4.5 13 10l-5.5 5.5" />}
+      </svg>
+    </button>
   );
 }
 
