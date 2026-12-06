@@ -22,9 +22,9 @@ export function Hero() {
     <section
       id="top"
       ref={ref}
-      className="relative overflow-hidden bg-[linear-gradient(180deg,#F1EEFF_0%,#F6F2FA_45%,#FFF9F0_100%)] pt-28 md:pt-36"
+      className="relative overflow-hidden bg-[linear-gradient(180deg,#F1EEFF_0%,#F6F2FA_45%,#FFF9F0_100%)] pt-28 md:pt-36 short:md:pt-28 tiny:md:pt-24"
     >
-      <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pb-16 md:px-10 lg:grid-cols-[1fr_560px] lg:gap-6 lg:pb-20 xl:px-0">
+      <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pb-16 md:px-10 lg:grid-cols-[1fr_560px] lg:gap-6 lg:pb-20 short:lg:pb-12 xl:px-0">
         <div className="relative z-10">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
@@ -36,7 +36,7 @@ export function Hero() {
             Closed beta Q1 2027 · untuk mahasiswa Fasilkom UI
           </motion.p>
 
-          <h1 className="mt-5 font-display text-[clamp(44px,6.4vw,84px)] font-extrabold leading-[0.98] tracking-[-0.035em] text-ink">
+          <h1 className="mt-5 short:mt-4 font-display text-[clamp(44px,min(6.4vw,10.5vh),84px)] font-extrabold leading-[0.98] tracking-[-0.035em] text-ink">
             <motion.span className="block" {...line(0)}>
               Ketik aja.
             </motion.span>
@@ -50,14 +50,14 @@ export function Hero() {
 
           <motion.p
             {...line(3)}
-            className="mt-6 max-w-[560px] text-[17px] leading-[1.55] text-ink-700 md:text-[20px]"
+            className="mt-6 max-w-[560px] text-[17px] leading-[1.55] text-ink-700 md:text-[20px] short:mt-5 short:md:text-[18px]"
           >
             Asisten jadwal berbasis chat buat mahasiswa yang agendanya numpuk. Tulis{" "}
             <span className="font-semibold text-ink">“Rapat BEM Kamis jam 7 malam”</span> pakai bahasa
             sehari-hari, Kalibra ubah jadi jadwal di kalender lengkap dengan pengingat.
           </motion.p>
 
-          <motion.div {...line(4)} className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
+          <motion.div {...line(4)} className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4 short:mt-6">
             <WaitlistButton source="hero" className="btn btn-primary !min-h-[52px] !px-8" />
             <a href="#sehari" className="btn btn-soft !min-h-[52px] !px-8">
               Lihat cara kerja
@@ -69,7 +69,7 @@ export function Hero() {
 
           <motion.ul
             {...line(5)}
-            className="mt-8 flex max-w-[600px] flex-wrap gap-x-6 gap-y-3 text-[14px] text-ink-700"
+            className="mt-8 short:mt-6 flex max-w-[600px] flex-wrap gap-x-6 gap-y-3 text-[14px] text-ink-700"
           >
             {HERO_CHECKS.map((c) => (
               <li key={c} className="flex items-center gap-2">
@@ -81,8 +81,8 @@ export function Hero() {
         </div>
 
         {/* Visual: scaled as one block so the composition stays intact */}
-        <div className="mx-auto h-[400px] w-[350px] sm:h-[512px] sm:w-[448px] lg:h-[640px] lg:w-[560px]">
-          <div className="relative h-[640px] w-[560px] origin-top-left scale-[0.625] sm:scale-[0.8] lg:scale-100">
+        <div className="mx-auto h-[400px] w-[350px] sm:h-[512px] sm:w-[448px] lg:h-[640px] lg:w-[560px] short:lg:h-[544px] short:lg:w-[476px] tiny:lg:h-[480px] tiny:lg:w-[420px]">
+          <div className="relative h-[640px] w-[560px] origin-top-left scale-[0.625] sm:scale-[0.8] lg:scale-100 short:lg:scale-[0.85] tiny:lg:scale-[0.75]">
             <motion.div
               style={reduce ? undefined : { y: parallax }}
               className="absolute left-[70px] top-[60px] size-[440px] rounded-full bg-lav/80"
