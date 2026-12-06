@@ -107,7 +107,7 @@ export const FAQS = [
   },
   {
     q: "Kapan aplikasinya bisa dipakai?",
-    a: "Closed beta dibuka Januari 2027 buat mahasiswa Fasilkom UI yang udah gabung waitlist. Kami kabarin lewat email begitu akses kamu siap.",
+    a: "Closed beta dibuka tahun 2027 buat yang udah gabung waitlist. Kami kabarin lewat email begitu akses kamu siap.",
   },
   {
     q: "Bedanya sama Google Calendar apa?",
@@ -149,5 +149,5 @@ export const KIBBY_TOUR: { text: string; ex?: string; after?: string }[] = [
   },
   { text: "Pengingat bisa langsung ditandain selesai atau ditunda dari notif, nggak usah buka app." },
   { text: "Tiap pagi aku kirim ringkasan hari ini, tiap minggu ringkasan seminggu. ☀️" },
-  { text: "Closed beta mulai Januari 2027, khusus mahasiswa Fasilkom UI. Kursinya terbatas!" },
+  { text: "Closed beta coming soon tahun 2027. Kursinya terbatas, jadi daftar dari sekarang!" },
 ];

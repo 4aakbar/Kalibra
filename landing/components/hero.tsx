@@ -37,7 +37,7 @@ export function Hero() {
             className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-sun-soft px-4 py-1.5 text-[13px] font-medium text-ink sm:text-[14px]"
           >
             <span className="size-2 rounded-full bg-coral" />
-            Closed beta Q1 2027 · untuk mahasiswa Fasilkom UI
+            Coming soon 2027 · closed beta buat mahasiswa
           </motion.p>
 
           <h1 className="mt-5 short:mt-4 font-display text-[clamp(44px,min(6.4vw,10.5vh),84px)] font-extrabold leading-[0.98] tracking-[-0.035em] text-ink">
