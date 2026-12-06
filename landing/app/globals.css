@@ -335,3 +335,25 @@ section[id] {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Kibby peeking out of the sun: a small rise every few seconds */
+@keyframes kibby-peek {
+  0%, 70%, 100% { transform: translateY(0); }
+  78% { transform: translateY(-7px); }
+  86% { transform: translateY(0); }
+  92% { transform: translateY(-3px); }
+}
+.kibby-peek {
+  animation: kibby-peek 3.2s ease-in-out infinite;
+}
+@keyframes chip-nudge {
+  0%, 70%, 100% { transform: translateX(0); }
+  78% { transform: translateX(4px); }
+  86% { transform: translateX(0); }
+}
+.chip-nudge {
+  animation: chip-nudge 3.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kibby-peek, .chip-nudge { animation: none; }
+}
