@@ -1,6 +1,6 @@
 /**
  * Semua teks dan link yang sering diganti ada di sini.
- * Ganti CONTACT_EMAIL dan INSTAGRAM_URL begitu akun resminya ada.
+ * Email dan Instagram resmi ada di CONTACT_EMAIL dan INSTAGRAM_URL.
  */
 
 /** Domain live. Ganti setelah deploy kalau beda. */
@@ -11,10 +11,10 @@ export const SITE_URL =
     : "http://localhost:3000");
 
 /** Email resmi. Kosong = tombol Kontak / Hubungi kami diarahkan ke form waitlist. */
-export const CONTACT_EMAIL = "";
+export const CONTACT_EMAIL = "akbarandy2828@gmail.com";
 
 /** Link Instagram. Kosong = link Instagram di footer disembunyikan. */
-export const INSTAGRAM_URL = "";
+export const INSTAGRAM_URL = "https://www.instagram.com/4aakbar/";
 
 export const NAV_LINKS = [
   { href: "#sehari", id: "sehari", label: "Cara kerja" },
