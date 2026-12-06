@@ -24,7 +24,7 @@ export function Hero() {
       ref={ref}
       className="relative overflow-hidden bg-[linear-gradient(180deg,#F1EEFF_0%,#F6F2FA_45%,#FFF9F0_100%)] pt-28 md:pt-36 short:md:pt-28 tiny:md:pt-24"
     >
-      <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pb-16 md:px-10 lg:grid-cols-[1fr_560px] lg:gap-6 lg:pb-20 short:lg:pb-12 xl:px-0">
+      <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pb-16 md:px-10 lg:grid-cols-[minmax(0,1fr)_130px_auto] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_200px_auto] micro:xl:grid-cols-[minmax(0,1fr)_170px_auto] lg:pb-20 short:lg:pb-12 xl:px-0">
         <div className="relative z-10">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
@@ -80,9 +80,16 @@ export function Hero() {
           </motion.ul>
         </div>
 
-        {/* Visual: scaled as one block so the composition stays intact */}
-        <div className="mx-auto h-[400px] w-[350px] sm:h-[512px] sm:w-[448px] lg:h-[640px] lg:w-[560px] short:lg:h-[544px] short:lg:w-[476px] tiny:lg:h-[480px] tiny:lg:w-[420px]">
-          <div className="relative h-[640px] w-[560px] origin-top-left scale-[0.625] sm:scale-[0.8] lg:scale-100 short:lg:scale-[0.85] tiny:lg:scale-[0.75]">
+        {/* Desktop: Kibby gets its own column between the text and the phones */}
+        <div className="hidden self-end pb-2 lg:block micro:pb-8">
+          <KibbyHero desktop />
+        </div>
+
+        {/* Visual: scaled as one block so the composition stays intact.
+            On desktop the empty strip left of the chat phone is pulled under Kibby's column
+            and the phones may bleed a little past the container on the right. */}
+        <div className="mx-auto h-[400px] w-[350px] sm:h-[512px] sm:w-[448px] lg:mx-0 lg:-ml-[45px] lg:-mr-[30px] lg:h-[488px] lg:w-[448px] xl:-ml-[56px] xl:-mr-[56px] xl:h-[610px] xl:w-[560px] micro:xl:-ml-[49px] micro:xl:h-[537px] micro:xl:w-[493px]">
+          <div className="relative h-[640px] w-[560px] origin-top-left scale-[0.625] sm:scale-[0.8] xl:scale-100 micro:xl:scale-[0.88]">
             <motion.div
               style={reduce ? undefined : { y: parallax }}
               className="absolute left-[70px] top-[60px] size-[440px] rounded-full bg-lav/80"
@@ -116,7 +123,9 @@ export function Hero() {
               </div>
             </motion.div>
 
-            <KibbyHero />
+            <div className="lg:hidden">
+              <KibbyHero />
+            </div>
           </div>
         </div>
       </div>
@@ -124,10 +133,10 @@ export function Hero() {
   );
 }
 
-function KibbyHero() {
+function KibbyHero({ desktop = false }: { desktop?: boolean }) {
   const [wiggle, setWiggle] = useState(0);
   return (
-    <div className="absolute left-0 top-[456px] z-20 w-[200px] lg:-left-[70px] xl:-left-[110px]">
+    <div className={desktop ? "relative z-20 flex w-full flex-col items-center" : "absolute left-0 top-[456px] z-20 w-[200px]"}>
       <motion.button
         type="button"
         aria-label="Kibby, maskot Kalibra, melambai"
@@ -138,14 +147,16 @@ function KibbyHero() {
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.9 }}
-        className="ml-2 block cursor-pointer rounded-3xl"
+        className={desktop ? "block w-full cursor-pointer rounded-3xl" : "ml-2 block cursor-pointer rounded-3xl"}
       >
         <span className="float-kibby block">
           <Image
             src="/kibby-hai.png"
             alt="Kibby, maskot Kalibra, melambai sambil bawa kalender"
-            width={130}
-            height={152}
+            width={518}
+            height={598}
+            sizes={desktop ? "200px" : "130px"}
+            className={desktop ? "h-auto w-full" : "h-[152px] w-[130px]"}
             priority
           />
         </span>
@@ -159,9 +170,9 @@ function KibbyHero() {
             ? { type: "spring", stiffness: 380, damping: 14, delay: 1.2 }
             : { duration: 0.5 }
         }
-        className="absolute left-[34px] top-[150px] w-[180px] origin-top-left"
+        className={desktop ? "relative -mt-1 w-max origin-top" : "absolute left-[34px] top-[150px] w-[180px] origin-top-left"}
       >
-        <SpeechBubble tail="top-left">
+        <SpeechBubble tail={desktop ? "top" : "top-left"} className={desktop ? "whitespace-nowrap text-center" : ""}>
           Hello, I&apos;m Kibby!
           <br />
           Your personal assistant

@@ -140,13 +140,15 @@ export function SpeechBubble({
   className = "",
 }: {
   children: React.ReactNode;
-  tail?: "bottom-left" | "left" | "top-left";
+  tail?: "bottom-left" | "left" | "top-left" | "top";
   className?: string;
 }) {
   const tailPos =
     tail === "left"
       ? "-left-[9px] top-1/2 -translate-y-1/2 rotate-45 border-l-2 border-b-2"
-      : tail === "top-left"
+      : tail === "top"
+        ? "-top-[9px] left-1/2 -ml-2 rotate-[135deg] border-l-2 border-b-2"
+        : tail === "top-left"
         ? "-top-[9px] left-6 rotate-[135deg] border-l-2 border-b-2"
         : "-bottom-[9px] left-6 -rotate-45 border-l-2 border-b-2";
   return (

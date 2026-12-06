@@ -1,6 +1,7 @@
 @import "tailwindcss";
-@custom-variant short (@media (max-height: 860px));
+@custom-variant short (@media (min-height: 761px) and (max-height: 860px));
 @custom-variant tiny (@media (max-height: 760px));
+@custom-variant micro (@media (max-height: 690px));
 
 @theme {
   --color-brand: #3b2bd0;
