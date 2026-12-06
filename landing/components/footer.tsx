@@ -9,8 +9,8 @@ export function Footer({ base = "" }: { base?: string }) {
     {
       title: "Produk",
       links: [
-        { label: "Fitur", href: `${base}#fitur` },
         { label: "Cara kerja", href: `${base}#sehari` },
+        { label: "Fitur", href: `${base}#fitur` },
         { label: "Harga", href: `${base}#harga` },
         { label: "FAQ", href: `${base}#faq` },
       ],

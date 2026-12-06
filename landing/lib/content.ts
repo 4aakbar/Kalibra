@@ -17,8 +17,8 @@ export const CONTACT_EMAIL = "";
 export const INSTAGRAM_URL = "";
 
 export const NAV_LINKS = [
-  { href: "#fitur", id: "fitur", label: "Fitur" },
   { href: "#sehari", id: "sehari", label: "Cara kerja" },
+  { href: "#fitur", id: "fitur", label: "Fitur" },
   { href: "#harga", id: "harga", label: "Harga" },
   { href: "#faq", id: "faq", label: "FAQ" },
 ] as const;
