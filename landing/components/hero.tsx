@@ -267,34 +267,32 @@ function useChatDemo() {
         await wait(30);
       }
     };
+    // Plays once when the page opens, then stays on the saved draft.
     (async () => {
       await wait(900);
-      while (!cancelled) {
-        setPhase(0);
-        setTyped(0);
-        await wait(500);
-        setPhase(1);
-        await typeOut(MSG1);
-        if (cancelled) break;
-        await wait(250);
-        setPhase(2);
-        await wait(600);
-        setPhase(3);
-        await wait(1000);
-        setTyped(0);
-        setPhase(4);
-        await typeOut(MSG2);
-        if (cancelled) break;
-        await wait(250);
-        setPhase(5);
-        await wait(600);
-        setPhase(6);
-        await wait(450);
-        setPhase(7);
-        await wait(1500);
-        setPhase(8);
-        await wait(4200);
-      }
+      setPhase(0);
+      setTyped(0);
+      await wait(500);
+      setPhase(1);
+      await typeOut(MSG1);
+      if (cancelled) return;
+      await wait(250);
+      setPhase(2);
+      await wait(600);
+      setPhase(3);
+      await wait(1000);
+      setTyped(0);
+      setPhase(4);
+      await typeOut(MSG2);
+      if (cancelled) return;
+      await wait(250);
+      setPhase(5);
+      await wait(600);
+      setPhase(6);
+      await wait(450);
+      setPhase(7);
+      await wait(1500);
+      setPhase(8);
     })();
     return () => {
       cancelled = true;
