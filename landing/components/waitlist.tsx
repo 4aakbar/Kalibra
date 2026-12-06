@@ -213,7 +213,7 @@ function Success({ exists }: { exists: boolean }) {
       role="status"
     >
       {!exists && <Confetti />}
-      <Image src="/kibby-hai.png" alt="" width={70} height={82} className="shrink-0" />
+      <Image src="/kibby-hai-hd.png" alt="" width={70} height={82} className="shrink-0" />
       <div>
         <p className="flex items-center gap-2 font-display text-[20px] font-bold text-ink">
           <svg viewBox="0 0 16 16" className="size-5" aria-hidden>

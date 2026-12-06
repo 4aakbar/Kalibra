@@ -138,10 +138,13 @@ export function SpeechBubble({
   children,
   tail = "bottom-left",
   className = "",
+  tailStyle,
 }: {
   children: React.ReactNode;
   tail?: "bottom-left" | "bottom-mid" | "left" | "top-left" | "top";
   className?: string;
+  /** Optional inline position for the tail, e.g. to point it at something off-center. */
+  tailStyle?: React.CSSProperties;
 }) {
   const tailPos =
     tail === "left"
@@ -158,7 +161,7 @@ export function SpeechBubble({
       className={`relative rounded-2xl border-2 border-ink bg-white px-3.5 py-2.5 text-[13px] font-semibold leading-snug text-ink shadow-hard ${className}`}
     >
       {children}
-      <span className={`absolute size-4 border-ink bg-white ${tailPos}`} aria-hidden />
+      <span className={`absolute size-4 border-ink bg-white ${tailPos}`} style={tailStyle} aria-hidden />
     </div>
   );
 }
