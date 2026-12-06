@@ -235,7 +235,7 @@ function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) 
             animate={{ opacity: 1, y: 0, scale: 1, rotate: 4 }}
             exit={{ opacity: 0, y: -6, scale: 0.9, transition: t(0.3) }}
             transition={t(0.4, HINT_SHOW_S)}
-            className="absolute right-[-6px] top-[-58px] z-30 origin-bottom-left sm:top-[-50px] xl:right-[30px] xl:top-[-40px] min-[1400px]:left-[484px] min-[1400px]:right-auto min-[1400px]:top-[-36px] cursor-pointer whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[19px] font-semibold text-white shadow-hard sm:px-3 sm:py-1.5 sm:text-[16px] xl:px-2.5 xl:py-1 xl:text-[13px]"
+            className="absolute right-[-6px] top-[-58px] z-30 w-max origin-bottom-left sm:top-[-50px] xl:right-[30px] xl:top-[-40px] min-[1400px]:left-[484px] min-[1400px]:right-auto min-[1400px]:top-[-36px] cursor-pointer whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[19px] font-semibold text-white shadow-hard sm:px-3 sm:py-1.5 sm:text-[16px] xl:px-2.5 xl:py-1 xl:text-[13px]"
           >
             <span className={reduce ? "" : "chip-nudge inline-block"}>psst… klik aku</span>
             <span
