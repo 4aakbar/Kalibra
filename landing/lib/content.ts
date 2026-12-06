@@ -110,6 +110,10 @@ export const FAQS = [
     a: "Closed beta dibuka Januari 2027 buat mahasiswa Fasilkom UI yang udah gabung waitlist. Kami kabarin lewat email begitu akses kamu siap.",
   },
   {
+    q: "Bedanya sama Google Calendar apa?",
+    a: "Di Google Calendar kamu isi form satu-satu. Di Kalibra cukup ketik kayak chat ke temen, misal “kuis Alin Kamis jam 10 di 2.2304”, terus Kibby yang bikinin drafnya lengkap sama pengingat.",
+  },
+  {
     q: "Kalau AI-nya salah nangkep jadwalku?",
     a: "Tenang, nggak ada yang tersimpan sebelum kamu tekan Simpan. Kamu selalu lihat draf dulu dan bisa edit isinya. Kalau ada info yang kurang, Kibby nanya balik sebelum bikin draf.",
   },
