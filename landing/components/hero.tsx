@@ -134,6 +134,9 @@ export function Hero() {
  * grows the sun, slides the phones left and shows Kibby with a hello bubble.
  * All coordinates are in the 560×640 hero composition.
  */
+const HINT_SHOW_S = 1.4; // hint fades in after the phones land
+const HINT_HIDE_MS = (HINT_SHOW_S + 4) * 1000; // ...and stays about 4 seconds
+
 function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const reduce = useReducedMotion();
   // The sun sits behind the phones while Kibby peeks, and above them while Kibby is out.
@@ -142,6 +145,12 @@ function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) 
   const [toggled, setToggled] = useState(false);
   const zTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(zTimer.current), []);
+  // The "psst" hint shows up for a few seconds after the hero lands, then goes away for good.
+  const [hint, setHint] = useState(true);
+  useEffect(() => {
+    const id = setTimeout(() => setHint(false), HINT_HIDE_MS);
+    return () => clearTimeout(id);
+  }, []);
   // Below xl the composition is scaled down, so the big sun sits a bit further left to stay on screen.
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
@@ -214,21 +223,25 @@ function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) 
         </motion.span>
       </motion.button>
 
-      {/* Hint chip, right next to Kibby's head */}
+      {/* Hint chip, up and to the right of Kibby's head, with a tail pointing at Kibby */}
       <AnimatePresence>
-        {!open && (
+        {!open && hint && (
           <motion.button
             type="button"
             tabIndex={-1}
             aria-hidden
             onClick={toggle}
-            initial={{ opacity: 0, x: 12, rotate: -3 }}
-            animate={{ opacity: 1, x: 0, rotate: -3 }}
-            exit={{ opacity: 0, x: 12, transition: t(0.2) }}
-            transition={t(0.4, 1.4)}
-            className="absolute right-[112px] top-[38px] z-30 cursor-pointer whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[19px] font-semibold text-white shadow-hard sm:px-3 sm:py-1.5 sm:text-[16px] xl:px-2.5 xl:py-1 xl:text-[13px]"
+            initial={{ opacity: 0, y: 8, scale: 0.8, rotate: 4 }}
+            animate={{ opacity: 1, y: 0, scale: 1, rotate: 4 }}
+            exit={{ opacity: 0, y: -6, scale: 0.9, transition: t(0.3) }}
+            transition={t(0.4, HINT_SHOW_S)}
+            className="absolute right-[-6px] top-[-58px] z-30 origin-bottom-left sm:top-[-50px] xl:right-[30px] xl:top-[-40px] min-[1400px]:left-[484px] min-[1400px]:right-auto min-[1400px]:top-[-36px] cursor-pointer whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[19px] font-semibold text-white shadow-hard sm:px-3 sm:py-1.5 sm:text-[16px] xl:px-2.5 xl:py-1 xl:text-[13px]"
           >
             <span className={reduce ? "" : "chip-nudge inline-block"}>psst… klik aku</span>
+            <span
+              className="absolute -bottom-[6px] left-5 size-3 rotate-45 rounded-[2px] bg-ink"
+              aria-hidden
+            />
           </motion.button>
         )}
       </AnimatePresence>

@@ -36,16 +36,18 @@ export function Faq() {
 
   return (
     <section id="faq" className="relative bg-[linear-gradient(180deg,#F7F2F6_0%,#FFF9F0_40%,#FFFAF3_100%)] py-16 md:py-20">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-5 md:px-10 lg:grid-cols-[400px_1fr] lg:gap-20 xl:px-0">
-        <div className="flex flex-col lg:sticky lg:top-28 lg:self-start">
-          <Reveal>
-            <p className="eyebrow">FAQ</p>
-            <h2 className="h-section mt-4 max-w-[400px] text-ink lg:!text-[48px]">Masih ada yang bikin ragu?</h2>
-          </Reveal>
+      <div className="mx-auto max-w-[1200px] px-5 md:px-10 xl:px-0">
+        {/* Heading sits above both columns, so Kibby + bubble line up with the questions */}
+        <Reveal>
+          <p className="eyebrow">FAQ</p>
+          <h2 className="h-section mt-4 text-ink lg:!text-[48px]">Masih ada yang bikin ragu?</h2>
+        </Reveal>
 
+        <div className="mt-10 grid gap-10 lg:mt-12 lg:grid-cols-[400px_1fr] lg:gap-20">
+        <div className="hidden lg:flex lg:flex-col lg:justify-end">
           {/* Desktop: Kibby answers in the big bubble */}
-          <div className="mt-8 hidden lg:block">
-            <div className="flex min-h-[176px] items-end" id="faq-answer" aria-live="polite">
+          <div>
+            <div className="flex items-end" id="faq-answer" aria-live="polite">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={active ?? "hint"}
@@ -64,8 +66,8 @@ export function Faq() {
                 </motion.div>
               </AnimatePresence>
             </div>
-            <div className="relative mt-5 h-[290px]">
-              <div className="float-kibby relative h-[280px] w-[260px]">
+            <div className="relative mt-5 h-[370px]">
+              <div className="float-kibby relative h-[360px] w-[330px]">
                 <AnimatePresence initial={false}>
                   <motion.div
                     key={kibby.src}
@@ -75,12 +77,12 @@ export function Faq() {
                     transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 20 }}
                     className="absolute inset-0 origin-bottom"
                   >
-                    <Image src={kibby.src} alt={kibby.alt} fill sizes="260px" className="object-contain object-bottom" />
+                    <Image src={kibby.src} alt={kibby.alt} fill sizes="330px" className="object-contain object-bottom" />
                   </motion.div>
                 </AnimatePresence>
               </div>
               <span
-                className="absolute bottom-0 left-[40px] h-3 w-[180px] rounded-[50%] bg-ink/10 blur-[2px]"
+                className="absolute bottom-0 left-[55px] h-3 w-[220px] rounded-[50%] bg-ink/10 blur-[2px]"
                 aria-hidden
               />
             </div>
@@ -151,6 +153,7 @@ export function Faq() {
             );
           })}
         </ul>
+        </div>
       </div>
     </section>
   );
