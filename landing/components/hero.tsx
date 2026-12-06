@@ -398,8 +398,8 @@ function KibbyPeek({
             <TourArrow dir="prev" hidden={step === 0} onClick={() => goTo(step - 1)} />
             <TourArrow
               dir="next"
-              label={end ? "Ulang tur Kibby dari awal" : "Lanjut"}
-              onClick={() => goTo(end ? 0 : step + 1)}
+              label={end ? "Selesai, sembunyiin Kibby lagi" : "Lanjut"}
+              onClick={() => (end ? toggle() : goTo(step + 1))}
             />
           </motion.div>
         )}
