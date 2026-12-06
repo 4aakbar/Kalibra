@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type Easing } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { HERO_CHECKS } from "@/lib/content";
+import { HERO_CHECKS, KIBBY_TOUR } from "@/lib/content";
 import { CheckCircle, EASE, SpeechBubble, WaitlistButton, catStyle, type Category } from "./ui";
 
 export function Hero() {
@@ -12,6 +12,9 @@ export function Hero() {
   const { scrollY } = useScroll();
   const parallax = useTransform(scrollY, [0, 800], [0, -160]);
   const [kibbyOpen, setKibbyOpen] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
+  // Last tour slide: the sun grows, the phones move further left and Kibby points at the waitlist button.
+  const tourEnd = kibbyOpen && tourStep === TOUR_LAST;
 
   const line = (i: number) => ({
     initial: { opacity: 0, y: 24 },
@@ -59,7 +62,10 @@ export function Hero() {
           </motion.p>
 
           <motion.div {...line(4)} className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4 short:mt-6">
-            <WaitlistButton source="hero" className="btn btn-primary !min-h-[52px] !px-8" />
+            <WaitlistButton
+              source="hero"
+              className={`btn btn-primary !min-h-[52px] !px-8 ${tourEnd ? "kibby-pointed" : ""}`}
+            />
             <a href="#sehari" className="btn btn-soft !min-h-[52px] !px-8">
               Lihat cara kerja
             </a>
@@ -91,12 +97,20 @@ export function Hero() {
               className="absolute left-[70px] top-[60px] size-[440px] rounded-full bg-lav/80"
               aria-hidden
             />
-            <KibbyPeek open={kibbyOpen} onToggle={() => setKibbyOpen((o) => !o)} />
+            <KibbyPeek
+              open={kibbyOpen}
+              step={tourStep}
+              onStep={setTourStep}
+              onToggle={() => {
+                setKibbyOpen((o) => !o);
+                setTourStep(0);
+              }}
+            />
 
             {/* Phones slide left when Kibby comes out of the sun */}
             <motion.div
               className="pointer-events-none absolute inset-0 z-10 [&>*]:pointer-events-auto"
-              animate={{ x: kibbyOpen ? -90 : 0 }}
+              animate={{ x: kibbyOpen ? (tourEnd ? -150 : -90) : 0 }}
               transition={{ duration: reduce ? 0 : 0.6, ease: EASE }}
             >
             <motion.div
@@ -131,18 +145,41 @@ export function Hero() {
 
 /**
  * Kibby peeks out of the sun behind the calendar phone. Clicking (or Enter/Space)
- * grows the sun, slides the phones left and shows Kibby with a hello bubble.
+ * grows the sun, slides the phones left and starts a short tour in Kibby's bubble:
+ * every "Lanjut" shows the next line with a random new pose. On the last slide the
+ * sun grows again and Kibby points at the waitlist button.
  * All coordinates are in the 560×640 hero composition.
  */
 const HINT_VISIBLE_MS = 4000; // the "psst" hint stays about 4 seconds
 const DEMO_DONE = "kalibra:hero-demo-done"; // fired once the chat demo in the phone finishes
+const TOUR_LAST = KIBBY_TOUR.length; // index of the closing slide (after the tour lines)
+const POSES = [
+  "/kibby-melambai-hd.png",
+  "/kibby-dadah-hd.png",
+  "/kibby-hai-hd.png",
+  "/kibby-merayakan-hd.png",
+  "/kibby-mikir-hd.png",
+];
 
-function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+function KibbyPeek({
+  open,
+  step,
+  onStep,
+  onToggle,
+}: {
+  open: boolean;
+  step: number;
+  onStep: (s: number) => void;
+  onToggle: () => void;
+}) {
   const reduce = useReducedMotion();
   // The sun sits behind the phones while Kibby peeks, and above them while Kibby is out.
   // It swaps layers at the top of an "up and over" arc, where it doesn't touch the phones.
   const [raised, setRaised] = useState(false);
   const [toggled, setToggled] = useState(false);
+  // True right after a click on the sun: the move uses the up-and-over arc. Tour steps use a plain tween.
+  const [arcing, setArcing] = useState(false);
+  const [pose, setPose] = useState(0);
   const zTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(zTimer.current), []);
   // The "psst" hint shows up once the phone's chat demo is done, stays a few seconds, then goes away for good.
@@ -169,6 +206,8 @@ function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) 
     return () => mq.removeEventListener("change", update);
   }, []);
   const openLeft = narrow ? 222 : 262;
+  const endLeft = openLeft - 62;
+  const end = open && step === TOUR_LAST;
   const t = (d: number, delay = 0) => ({ duration: reduce ? 0 : d, ease: EASE, delay: reduce ? 0 : delay });
 
   const ARC = 0.9; // seconds for the whole up-and-over move
@@ -176,25 +215,55 @@ function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) 
   const toggle = () => {
     const opening = !open;
     setToggled(true);
+    setArcing(true);
+    setPose(0);
     clearTimeout(zTimer.current);
     if (reduce) setRaised(opening);
     // Opening: rise behind the phones, then come to the front. Closing: the reverse.
     else zTimer.current = setTimeout(() => setRaised(opening), (opening ? 0.35 : 0.62) * ARC * 1000);
     onToggle();
   };
+  const goTo = (next: number) => {
+    setArcing(false);
+    // A random pose that isn't the one on screen now.
+    setPose((p) => (p + 1 + Math.floor(Math.random() * (POSES.length - 1))) % POSES.length);
+    onStep(next);
+  };
+
+  const SUN_OPEN = { left: openLeft, top: 40, width: 330, height: 330 };
+  const SUN_END = { left: endLeft, top: 20, width: 400, height: 400 };
+  const KIB_OPEN = { left: 40, top: 46, width: 250, rotate: 0 };
+  const KIB_END = { left: 55, top: 52, width: 290, rotate: 0 };
   const sun = !toggled
     ? { left: 440, top: 0, width: 120, height: 120 }
-    : open
-      ? { left: [440, 440, openLeft], top: [0, PEAK, 40], width: [120, 120, 330], height: [120, 120, 330] }
-      : { left: [openLeft, 440, 440], top: [40, PEAK, 0], width: [330, 120, 120], height: [330, 120, 120] };
+    : open && !arcing
+      ? end
+        ? SUN_END
+        : SUN_OPEN
+      : open
+        ? { left: [440, 440, openLeft], top: [0, PEAK, 40], width: [120, 120, 330], height: [120, 120, 330] }
+        // Closing starts from wherever the sun is now (it may be the bigger last-slide size).
+        : { left: [null, 440, 440], top: [null, PEAK, 0], width: [null, 120, 120], height: [null, 120, 120] };
   const kib = !toggled
     ? { left: 18, top: 24, width: 92, rotate: -10 }
-    : open
-      ? { left: [18, 18, 40], top: [24, 24, 46], width: [92, 92, 250], rotate: [-10, -10, 0] }
-      : { left: [40, 18, 18], top: [46, 24, 24], width: [250, 92, 92], rotate: [0, -10, -10] };
+    : open && !arcing
+      ? end
+        ? KIB_END
+        : KIB_OPEN
+      : open
+        ? { left: [18, 18, 40], top: [24, 24, 46], width: [92, 92, 250], rotate: [-10, -10, 0] }
+        : { left: [null, 18, 18], top: [null, 24, 24], width: [null, 92, 92], rotate: [null, -10, -10] };
   const arc = reduce
     ? { duration: 0 }
-    : { duration: ARC, times: open ? [0, 0.35, 1] : [0, 0.62, 1], ease: ["easeOut", "easeInOut"] as Easing[] };
+    : arcing
+      ? { duration: ARC, times: open ? [0, 0.35, 1] : [0, 0.62, 1], ease: ["easeOut", "easeInOut"] as Easing[] }
+      : { duration: 0.6, ease: EASE };
+
+  const sunBox = end ? SUN_END : SUN_OPEN;
+  const BUBBLE_W = 300;
+  const bubbleLeft = sunBox.left + sunBox.width / 2 - BUBBLE_W / 2;
+  const bubbleTop = sunBox.top + sunBox.height + 14;
+  const line = KIBBY_TOUR[step];
 
   return (
     <>
@@ -212,21 +281,29 @@ function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) 
           raised ? "z-20" : "z-0"
         }`}
       >
-        <motion.span
-          className="absolute block"
-          animate={kib}
-          transition={arc}
-        >
-          <span className={`block ${open || reduce ? "" : "kibby-peek"}`}>
-            <Image
-              src="/kibby-melambai-hd.png"
-              alt=""
-              width={996}
-              height={1080}
-              sizes="250px"
-              className="h-auto w-full transition-transform duration-300 group-hover:-translate-y-1"
-              priority
-            />
+        <motion.span className="absolute block" animate={kib} transition={arc}>
+          <span
+            className={`relative block aspect-[250/270] ${open || reduce ? "" : "kibby-peek"}`}
+          >
+            <AnimatePresence initial={false}>
+              <motion.span
+                key={POSES[pose]}
+                className="absolute inset-0 block"
+                initial={{ opacity: 0, scale: 0.85, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, transition: { duration: reduce ? 0 : 0.15 } }}
+                transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 20 }}
+              >
+                <Image
+                  src={POSES[pose]}
+                  alt=""
+                  fill
+                  sizes="290px"
+                  className="object-contain object-bottom transition-transform duration-300 group-hover:-translate-y-1"
+                  priority={pose === 0}
+                />
+              </motion.span>
+            </AnimatePresence>
           </span>
         </motion.span>
       </motion.button>
@@ -254,23 +331,86 @@ function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) 
         )}
       </AnimatePresence>
 
-      {/* Hello bubble under the big sun */}
+      {/* Kibby's tour bubble under the sun */}
       <AnimatePresence>
         {open && (
           <motion.div
             id="kibby-hello"
-            role="status"
-            initial={{ opacity: 0, y: -8, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            initial={{ opacity: 0, y: -8, scale: 0.9, left: bubbleLeft, top: bubbleTop }}
+            animate={{ opacity: 1, y: 0, scale: 1, left: bubbleLeft, top: bubbleTop }}
             exit={{ opacity: 0, transition: t(0.15) }}
-            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 18, delay: 0.45 }}
-            style={{ left: openLeft + 68 }}
-            className="absolute top-[384px] z-30 origin-top"
+            transition={
+              reduce
+                ? { duration: 0 }
+                : {
+                    opacity: { duration: 0.2, delay: arcing ? 0.45 : 0 },
+                    y: { type: "spring", stiffness: 380, damping: 18, delay: arcing ? 0.45 : 0 },
+                    scale: { type: "spring", stiffness: 380, damping: 18, delay: arcing ? 0.45 : 0 },
+                    left: { duration: 0.6, ease: EASE },
+                    top: { duration: 0.6, ease: EASE },
+                  }
+            }
+            style={{ width: BUBBLE_W }}
+            className="absolute z-30 origin-top"
           >
-            <SpeechBubble tail="top" className="whitespace-nowrap text-[20px]! sm:text-[16px]! xl:text-[13px]!">
-              Hello, I&apos;m Kibby!
-              <br />
-              Your personal assistant
+            <SpeechBubble tail="top" className="text-[20px]! sm:text-[16px]! xl:text-[13px]! !px-4 !py-3">
+              <div aria-live="polite" className="min-h-[3.9em]">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.p
+                    key={step}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: reduce ? 0 : 0.16 }}
+                  >
+                    {line ? (
+                      <>
+                        {line.text}
+                        {line.ex && <em className="font-semibold text-brand">“{line.ex}”</em>}
+                        {line.after}
+                        {line.pro && (
+                          <span className="ml-1.5 inline-block rounded-full bg-brand px-1.5 py-px align-[1px] text-[0.75em] font-bold text-white">
+                            Pro
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        Mau nyobain duluan bareng aku? Tombol{" "}
+                        <span className="text-brand">Gabung waitlist</span> ada di{" "}
+                        <span className="lg:hidden">atas</span>
+                        <span className="hidden lg:inline">sebelah kiri</span> ya!{" "}
+                        <span className="lg:hidden">👆</span>
+                        <span className="hidden lg:inline">👈</span>
+                      </>
+                    )}
+                  </motion.p>
+                </AnimatePresence>
+              </div>
+
+              <div className="mt-2.5 flex items-center justify-between gap-3">
+                <span className="flex gap-[3px]" aria-hidden>
+                  {Array.from({ length: TOUR_LAST + 1 }, (_, i) => (
+                    <span
+                      key={i}
+                      className={`h-[0.4em] rounded-full transition-all duration-300 ${
+                        i === step ? "w-[1.1em] bg-brand" : "w-[0.4em] bg-ink/20"
+                      }`}
+                    />
+                  ))}
+                </span>
+                <span className="sr-only">
+                  Slide {step + 1} dari {TOUR_LAST + 1}
+                </span>
+                <button
+                  type="button"
+                  aria-label={end ? "Ulang tur Kibby dari awal" : "Lanjut"}
+                  onClick={() => goTo(end ? 0 : step + 1)}
+                  className="shrink-0 cursor-pointer rounded-full bg-ink px-[0.9em] py-[0.35em] text-[0.92em] font-semibold text-white transition-colors hover:bg-brand focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand"
+                >
+                  {end ? "Ulang ↺" : "Lanjut →"}
+                </button>
+              </div>
             </SpeechBubble>
           </motion.div>
         )}

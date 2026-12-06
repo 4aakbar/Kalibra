@@ -126,3 +126,28 @@ export const FAQS = [
     a: "Bisa. Kalibra dibikin buat iPhone dan Android sekaligus.",
   },
 ];
+
+/**
+ * Tur singkat Kibby di hero: muncul satu-satu di bubble Kibby setelah Kibby diklik.
+ * `ex` ditampilin miring (contoh yang bisa diketik), `pro` = fitur Kalibra Pro.
+ * Slide terakhir (ajakan ke tombol waitlist) ada di hero.tsx.
+ */
+export const KIBBY_TOUR: { text: string; ex?: string; after?: string; pro?: boolean }[] = [
+  { text: "Hai, aku Kibby! 👋 Asisten jadwal kamu di Kalibra." },
+  { text: "Ketik aja kayak chat biasa. Misal: ", ex: "Kuliah SDA tiap Senin & Rabu jam 8." },
+  {
+    text: "Deadline juga bisa: ",
+    ex: "Laprak Fisdas Jumat 23.59.",
+    after: " Mau diingetin H-1, 3 jam sebelum, atau dua-duanya? Kamu yang atur!",
+  },
+  { text: "Males ngetik ulang? Tempel aja chat panjang dari grup, aku yang pilihin jadwalnya." },
+  { text: "Lagi di jalan? Ngomong aja ke aku, nggak usah ngetik. 🎙️", pro: true },
+  { text: "Kalau infonya kurang, aku nanya balik dulu. Misal: ", ex: "Selesainya jam berapa?" },
+  { text: "Jadwal tabrakan? Aku kasih tau, terus aku cariin waktu kosong yang pas.", pro: true },
+  {
+    text: "Tiap kategori punya warna sendiri: Kuliah, Tugas, Organisasi, Magang, Pribadi. Kalender kamu jadi gampang dibaca. 🎨",
+  },
+  { text: "Pengingat bisa langsung ditandain selesai atau ditunda dari notif, nggak usah buka app." },
+  { text: "Tiap pagi aku kirim ringkasan hari ini, tiap minggu ringkasan seminggu. ☀️", pro: true },
+  { text: "Closed beta mulai Januari 2027, khusus mahasiswa Fasilkom UI. Kursinya terbatas!" },
+];
