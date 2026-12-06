@@ -42,6 +42,38 @@ export function Footer({ base = "" }: { base?: string }) {
               <span className="font-display text-[24px] font-bold tracking-tight text-ink">Kalibra</span>
             </Link>
             <p className="mt-4 text-[15px] text-ink-500">Asisten jadwal berbasis chat untuk mahasiswa.</p>
+            {(CONTACT_EMAIL || INSTAGRAM_URL) && (
+              <ul className="mt-5 flex flex-col gap-1.5 text-[15px]">
+                {CONTACT_EMAIL && (
+                  <li>
+                    <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-2 text-ink transition-colors hover:text-brand">
+                      <svg viewBox="0 0 20 20" className="size-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                        <rect x="2.5" y="4.5" width="15" height="11" rx="2.5" />
+                        <path d="m3.5 6 6.5 5 6.5-5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      {CONTACT_EMAIL}
+                    </a>
+                  </li>
+                )}
+                {INSTAGRAM_URL && (
+                  <li>
+                    <a
+                      href={INSTAGRAM_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-ink transition-colors hover:text-brand"
+                    >
+                      <svg viewBox="0 0 20 20" className="size-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                        <rect x="2.5" y="2.5" width="15" height="15" rx="4.5" />
+                        <circle cx="10" cy="10" r="3.4" />
+                        <circle cx="14.4" cy="5.6" r="0.9" fill="currentColor" stroke="none" />
+                      </svg>
+                      @{INSTAGRAM_URL.replace(/\/$/, "").split("/").pop()}
+                    </a>
+                  </li>
+                )}
+              </ul>
+            )}
           </div>
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-14 gap-y-8 sm:grid-cols-3">
             {cols.map((c) => (

@@ -48,7 +48,7 @@ Selama `WAITLIST_WEBHOOK_URL` belum diisi, form tetap jalan dan entrinya cuma mu
 3. Isi env var di atas (boleh nyusul).
 4. Deploy. Setiap push ke `main` otomatis jadi versi live, setiap PR dapet link preview.
 
-## Yang masih placeholder
+## Catatan konten
 
-- `CONTACT_EMAIL` dan `INSTAGRAM_URL` di `lib/content.ts` masih kosong. Selama kosong, "Kontak" dan "Hubungi kami" diarahkan ke form waitlist, dan link Instagram disembunyikan.
+- Email dan Instagram resmi diatur di `CONTACT_EMAIL` dan `INSTAGRAM_URL` (`lib/content.ts`). Kalau dikosongin, "Kontak" dan "Hubungi kami" diarahkan ke form waitlist dan link Instagram disembunyikan.
 - Chip "Kalender offline" dihapus karena nggak ada di PRD dan Product Launch Plan.
