@@ -30,12 +30,32 @@ export const HERO_CHECKS = [
 ];
 
 export const SOURCE_BUBBLES = [
-  { front: "Grup WhatsApp", back: "Tempel pesan grup, langsung jadi draf", bg: "bg-mint-soft", rot: -3 },
-  { front: "SCeLe", back: "Deadline diurutin dari yang paling mepet", bg: "bg-sky-soft", rot: 2 },
-  { front: "Email kampus", back: "Semua jadwal di satu kalender", bg: "bg-sun-soft", rot: -1 },
-  { front: "Notes HP", back: "Catat lewat chat, bahasa sehari-hari", bg: "bg-coral-soft", rot: 2 },
-  { front: "Chat ke diri sendiri", back: "Kibby nanya balik kalau ada yang kurang", bg: "bg-lav", rot: 1.5 },
-  { front: "Ingatan doang", back: "Pengingat yang beneran nyampe", bg: "bg-white", rot: -2 },
+  { front: "Grup WhatsApp", bg: "bg-mint-soft", rot: -3 },
+  { front: "SCeLe", bg: "bg-sky-soft", rot: 2 },
+  { front: "Email kampus", bg: "bg-sun-soft", rot: -1 },
+  { front: "Notes HP", bg: "bg-coral-soft", rot: 2 },
+  { front: "Chat ke diri sendiri", bg: "bg-lav", rot: 1.5 },
+  { front: "Ingatan doang", bg: "bg-white", rot: -2 },
+];
+
+/** Fitur Kalibra yang muncul gantian tiap bubble di-hover / di-tap. */
+export const FEATURE_POOL = [
+  "Input suara",
+  "Pengingat deadline",
+  "Catat lewat chat",
+  "Deteksi bentrok",
+  "Kalender 3 tampilan",
+  "Ringkasan harian",
+  "AI Schedule Assistant",
+  "Tempel chat grup",
+  "Saran waktu kosong",
+  "Import jadwal .ics",
+  "Tandai selesai dari notif",
+  "Warna per kategori",
+  "Kibby nanya balik",
+  "Ringkasan mingguan",
+  "Tunda pengingat",
+  "Statistik komitmen",
 ];
 
 export type PlanId = "gratis" | "pro" | "fakultas";

@@ -2,7 +2,7 @@
 
 import { animate, motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { SOURCE_BUBBLES } from "@/lib/content";
+import { FEATURE_POOL, SOURCE_BUBBLES } from "@/lib/content";
 import { EASE, Reveal } from "./ui";
 
 export function Kenapa() {
@@ -51,30 +51,43 @@ function SourceBubbles() {
   const inView = useInView(ref, { once: true, amount: 0.6 });
   const reduce = useReducedMotion();
   const [flipped, setFlipped] = useState<boolean[]>(() => SOURCE_BUBBLES.map(() => false));
+  // Each bubble shows a different Kalibra feature every time it flips.
+  const [labels, setLabels] = useState<string[]>(() => SOURCE_BUBBLES.map((_, i) => FEATURE_POOL[i]));
+  const next = useRef(SOURCE_BUBBLES.length);
   const leaveTimers = useRef<(ReturnType<typeof setTimeout> | undefined)[]>([]);
 
-  const set = (i: number, v: boolean) =>
+  const set = (i: number, v: boolean) => {
+    if (v) {
+      const label = FEATURE_POOL[next.current % FEATURE_POOL.length];
+      next.current += 1;
+      setLabels((l) => {
+        const n = [...l];
+        n[i] = label;
+        return n;
+      });
+    }
     setFlipped((f) => {
       if (f[i] === v) return f;
       const n = [...f];
       n[i] = v;
       return n;
     });
+  };
 
   // One-time hint: flip each bubble in turn, then back.
   useEffect(() => {
     if (!inView || reduce) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
     SOURCE_BUBBLES.forEach((_, i) => {
-      timers.push(setTimeout(() => set(i, true), 400 + i * 150));
-      timers.push(setTimeout(() => set(i, false), 1500 + i * 150));
+      timers.push(setTimeout(() => setFlipped((f) => f.map((v, j) => (j === i ? true : v))), 400 + i * 150));
+      timers.push(setTimeout(() => setFlipped((f) => f.map((v, j) => (j === i ? false : v))), 1500 + i * 150));
     });
     return () => timers.forEach(clearTimeout);
   }, [inView, reduce]);
 
   return (
     <div ref={ref}>
-      <ul className="flex max-w-[460px] flex-wrap gap-3" aria-label="Tempat jadwal biasanya berceceran. Klik untuk lihat solusinya.">
+      <ul className="flex max-w-[460px] flex-wrap gap-3" aria-label="Tempat jadwal biasanya berceceran. Klik untuk lihat fitur Kalibra.">
         {SOURCE_BUBBLES.map((b, i) => (
           <motion.li
             key={b.front}
@@ -82,16 +95,18 @@ function SourceBubbles() {
             whileInView={{ opacity: 1, y: 0, rotate: b.rot }}
             viewport={{ once: true }}
             transition={{ duration: 0.45, ease: EASE, delay: i * 0.08 }}
+            className="relative"
+            style={{ zIndex: flipped[i] ? 10 : 0 }}
           >
             <button
               type="button"
               className="flip block text-left"
               data-flipped={flipped[i]}
               aria-pressed={flipped[i]}
-              aria-label={`${b.front}. ${flipped[i] ? `Di Kalibra: ${b.back}` : "Klik buat lihat solusi Kalibra"}`}
+              aria-label={`${b.front}. ${flipped[i] ? `Fitur Kalibra: ${labels[i]}` : "Klik buat lihat fitur Kalibra"}`}
               onMouseEnter={() => {
                 clearTimeout(leaveTimers.current[i]);
-                set(i, true);
+                if (!flipped[i]) set(i, true);
               }}
               onMouseLeave={() => {
                 leaveTimers.current[i] = setTimeout(() => set(i, false), 300);
@@ -107,12 +122,12 @@ function SourceBubbles() {
                 >
                   {b.front}
                 </span>
-                <span className="flip-back flex min-h-[48px] items-center gap-2 rounded-full border-2 border-brand bg-brand-soft px-4 py-2 text-[13.5px] font-semibold leading-tight text-brand">
+                <span className="flip-back flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-full border-2 border-brand bg-brand-soft px-4 py-2.5 text-[15px] font-semibold text-brand">
                   <svg viewBox="0 0 16 16" className="size-4 shrink-0" aria-hidden>
                     <circle cx="8" cy="8" r="8" fill="#3B2BD0" />
                     <path d="M4.6 8.2l2.2 2.2 4.6-4.6" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
                   </svg>
-                  {b.back}
+                  {labels[i]}
                 </span>
               </span>
             </button>
