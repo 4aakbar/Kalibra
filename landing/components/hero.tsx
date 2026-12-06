@@ -127,7 +127,7 @@ export function Hero() {
 function KibbyHero() {
   const [wiggle, setWiggle] = useState(0);
   return (
-    <div className="absolute left-0 top-[456px] z-20 w-[200px]">
+    <div className="absolute left-0 top-[456px] z-20 w-[200px] lg:-left-[70px] xl:-left-[110px]">
       <motion.button
         type="button"
         aria-label="Kibby, maskot Kalibra, melambai"
