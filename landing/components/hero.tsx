@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type Easing } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { HERO_CHECKS } from "@/lib/content";
@@ -136,8 +136,12 @@ export function Hero() {
  */
 function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const reduce = useReducedMotion();
-  // Keep the sun above the phones until it has shrunk back behind them.
+  // The sun sits behind the phones while Kibby peeks, and above them while Kibby is out.
+  // It swaps layers at the top of an "up and over" arc, where it doesn't touch the phones.
   const [raised, setRaised] = useState(false);
+  const [toggled, setToggled] = useState(false);
+  const zTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(zTimer.current), []);
   // Below xl the composition is scaled down, so the big sun sits a bit further left to stay on screen.
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
@@ -150,40 +154,51 @@ function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) 
   const openLeft = narrow ? 222 : 262;
   const t = (d: number, delay = 0) => ({ duration: reduce ? 0 : d, ease: EASE, delay: reduce ? 0 : delay });
 
+  const ARC = 0.9; // seconds for the whole up-and-over move
+  const PEAK = -70; // top of the arc: the small sun clears the calendar phone here
+  const toggle = () => {
+    const opening = !open;
+    setToggled(true);
+    clearTimeout(zTimer.current);
+    if (reduce) setRaised(opening);
+    // Opening: rise behind the phones, then come to the front. Closing: the reverse.
+    else zTimer.current = setTimeout(() => setRaised(opening), (opening ? 0.35 : 0.62) * ARC * 1000);
+    onToggle();
+  };
+  const sun = !toggled
+    ? { left: 440, top: 0, width: 120, height: 120 }
+    : open
+      ? { left: [440, 440, openLeft], top: [0, PEAK, 40], width: [120, 120, 330], height: [120, 120, 330] }
+      : { left: [openLeft, 440, 440], top: [40, PEAK, 0], width: [330, 120, 120], height: [330, 120, 120] };
+  const kib = !toggled
+    ? { left: 18, top: 24, width: 92, rotate: -10 }
+    : open
+      ? { left: [18, 18, 40], top: [24, 24, 46], width: [92, 92, 250], rotate: [-10, -10, 0] }
+      : { left: [40, 18, 18], top: [46, 24, 24], width: [250, 92, 92], rotate: [0, -10, -10] };
+  const arc = reduce
+    ? { duration: 0 }
+    : { duration: ARC, times: open ? [0, 0.35, 1] : [0, 0.62, 1], ease: ["easeOut", "easeInOut"] as Easing[] };
+
   return (
     <>
       <motion.button
         type="button"
-        onClick={() => {
-          if (!open) setRaised(true);
-          onToggle();
-        }}
+        onClick={toggle}
         aria-expanded={open}
         aria-controls="kibby-hello"
         aria-label={open ? "Sembunyiin Kibby lagi" : "Kenalan sama Kibby, maskot Kalibra"}
         initial={{ opacity: 0, scale: 0.6 }}
-        animate={
-          open
-            ? { opacity: 1, scale: 1, left: openLeft, top: 40, width: 330, height: 330 }
-            : { opacity: 1, scale: 1, left: 440, top: 0, width: 120, height: 120 }
-        }
-        transition={{ ...t(0.6), opacity: t(0.4, 0.5), scale: t(0.5, 0.5) }}
-        onAnimationComplete={() => {
-          if (!open) setRaised(false);
-        }}
+        animate={{ opacity: 1, scale: 1, ...sun }}
+        transition={{ ...arc, opacity: t(0.4, 0.5), scale: t(0.5, 0.5) }}
         style={{ borderRadius: "50%" }}
         className={`group absolute cursor-pointer overflow-hidden rounded-full bg-sun outline-offset-4 focus-visible:outline-[3px] focus-visible:outline-brand ${
-          raised || open ? "z-20" : "z-0"
+          raised ? "z-20" : "z-0"
         }`}
       >
         <motion.span
           className="absolute block"
-          animate={
-            open
-              ? { left: 40, top: 46, width: 250, rotate: 0 }
-              : { left: 18, top: 24, width: 92, rotate: -10 }
-          }
-          transition={t(0.6)}
+          animate={kib}
+          transition={arc}
         >
           <span className={`block ${open || reduce ? "" : "kibby-peek"}`}>
             <Image
@@ -206,10 +221,7 @@ function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) 
             type="button"
             tabIndex={-1}
             aria-hidden
-            onClick={() => {
-              setRaised(true);
-              onToggle();
-            }}
+            onClick={toggle}
             initial={{ opacity: 0, x: 12, rotate: -3 }}
             animate={{ opacity: 1, x: 0, rotate: -3 }}
             exit={{ opacity: 0, x: 12, transition: t(0.2) }}
