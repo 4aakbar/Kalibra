@@ -134,8 +134,8 @@ export function Hero() {
  * grows the sun, slides the phones left and shows Kibby with a hello bubble.
  * All coordinates are in the 560×640 hero composition.
  */
-const HINT_SHOW_S = 1.4; // hint fades in after the phones land
-const HINT_HIDE_MS = (HINT_SHOW_S + 4) * 1000; // ...and stays about 4 seconds
+const HINT_VISIBLE_MS = 4000; // the "psst" hint stays about 4 seconds
+const DEMO_DONE = "kalibra:hero-demo-done"; // fired once the chat demo in the phone finishes
 
 function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const reduce = useReducedMotion();
@@ -145,11 +145,19 @@ function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) 
   const [toggled, setToggled] = useState(false);
   const zTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(zTimer.current), []);
-  // The "psst" hint shows up for a few seconds after the hero lands, then goes away for good.
-  const [hint, setHint] = useState(true);
+  // The "psst" hint shows up once the phone's chat demo is done, stays a few seconds, then goes away for good.
+  const [hint, setHint] = useState(false);
   useEffect(() => {
-    const id = setTimeout(() => setHint(false), HINT_HIDE_MS);
-    return () => clearTimeout(id);
+    let hide: ReturnType<typeof setTimeout> | undefined;
+    const show = () => {
+      setHint(true);
+      hide = setTimeout(() => setHint(false), HINT_VISIBLE_MS);
+    };
+    window.addEventListener(DEMO_DONE, show, { once: true });
+    return () => {
+      window.removeEventListener(DEMO_DONE, show);
+      clearTimeout(hide);
+    };
   }, []);
   // Below xl the composition is scaled down, so the big sun sits a bit further left to stay on screen.
   const [narrow, setNarrow] = useState(false);
@@ -234,7 +242,7 @@ function KibbyPeek({ open, onToggle }: { open: boolean; onToggle: () => void }) 
             initial={{ opacity: 0, y: 8, scale: 0.8, rotate: 4 }}
             animate={{ opacity: 1, y: 0, scale: 1, rotate: 4 }}
             exit={{ opacity: 0, y: -6, scale: 0.9, transition: t(0.3) }}
-            transition={t(0.4, HINT_SHOW_S)}
+            transition={t(0.4, 0.3)}
             className="absolute right-[-6px] top-[-58px] z-30 w-max origin-bottom-left sm:top-[-50px] xl:right-[30px] xl:top-[-40px] min-[1400px]:left-[484px] min-[1400px]:right-auto min-[1400px]:top-[-36px] cursor-pointer whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[19px] font-semibold text-white shadow-hard sm:px-3 sm:py-1.5 sm:text-[16px] xl:px-2.5 xl:py-1 xl:text-[13px]"
           >
             <span className={reduce ? "" : "chip-nudge inline-block"}>psst… klik aku</span>
@@ -347,7 +355,12 @@ function useChatDemo() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (reduce) return;
+    const done = () => window.dispatchEvent(new Event(DEMO_DONE));
+    if (reduce) {
+      // No demo to wait for: let the hint appear after the phones land.
+      const id = setTimeout(done, 1200);
+      return () => clearTimeout(id);
+    }
     let cancelled = false;
     const wait = (ms: number) =>
       new Promise<void>((res) => {
@@ -392,7 +405,9 @@ function useChatDemo() {
       await wait(450);
       setPhase(7);
       await wait(1500);
+      if (cancelled) return;
       setPhase(8);
+      done();
     })();
     return () => {
       cancelled = true;
