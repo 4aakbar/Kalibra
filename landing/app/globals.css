@@ -310,7 +310,6 @@ section[id] {
   left: 50%;
   top: 50%;
   width: max-content;
-  max-width: 230px;
   transform: translate(-50%, -50%) rotateX(180deg);
 }
 .flip[data-flipped="true"] {
