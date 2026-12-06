@@ -17,7 +17,7 @@ export default function SyaratPage() {
       <ul>
         <li>Mendaftar waitlist gratis dan tidak mengikat.</li>
         <li>Kursi closed beta terbatas. Mendaftar tidak menjamin kamu langsung dapat akses.</li>
-        <li>Jadwal closed beta (rencana Januari 2027) bisa berubah.</li>
+        <li>Jadwal closed beta (rencana 2027) bisa berubah.</li>
       </ul>
       <h2>Harga</h2>
       <p>

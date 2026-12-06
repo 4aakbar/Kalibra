@@ -94,12 +94,12 @@ export function Waitlist() {
           <div className="float-b absolute -bottom-24 -right-14 size-[170px] rounded-full bg-coral md:-bottom-10 md:-right-12 md:size-[160px]" aria-hidden />
 
           <div className="relative">
-            <p className="text-[13px] font-bold tracking-[0.12em] text-sun">CLOSED BETA · JANUARI 2027</p>
+            <p className="text-[13px] font-bold tracking-[0.12em] text-sun">COMING SOON · 2027</p>
             <h2 className="mx-auto mt-4 max-w-[820px] font-display text-[clamp(32px,4.6vw,56px)] font-bold leading-[1.05] tracking-[-0.03em] text-white">
               Semester depan, nggak ada lagi deadline yang kelewat.
             </h2>
             <p className="mx-auto mt-5 max-w-[620px] text-[16px] leading-[1.55] text-white/90 md:text-[18px]">
-              Daftar waitlist sekarang. Kursi closed beta terbatas buat mahasiswa Fasilkom UI, gratis.
+              Daftar waitlist sekarang. Kursi closed beta terbatas, gratis.
             </p>
 
             <div className="mx-auto mt-9 max-w-[560px]">
@@ -135,7 +135,7 @@ export function Waitlist() {
                       } ${pulse > 0 && shakeKey === 0 ? "pulse-ring" : ""}`}
                     >
                       <label htmlFor="waitlist-email" className="sr-only">
-                        Email kampus kamu
+                        Email kamu
                       </label>
                       <input
                         ref={inputRef}
@@ -143,7 +143,7 @@ export function Waitlist() {
                         type="email"
                         inputMode="email"
                         autoComplete="email"
-                        placeholder="Email kampus kamu (…@ui.ac.id)"
+                        placeholder="Email kamu (…@gmail.com)"
                         value={email}
                         onChange={(e) => {
                           setEmail(e.target.value);
