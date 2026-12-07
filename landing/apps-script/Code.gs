@@ -45,10 +45,10 @@ function doPost(e) {
     }
 
     sheet.appendRow([
-      data.createdAt || new Date().toISOString(),
-      email,
-      String(data.plan || ""),
-      String(data.source || ""),
+      new Date(),
+      safe_(email),
+      safe_(String(data.plan || "")),
+      safe_(String(data.source || "")),
     ]);
     return json_({ status: "ok" });
   } catch (err) {
@@ -56,6 +56,22 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Buka URL /exec di browser buat ngecek script-nya udah ke-deploy.
+function doGet() {
+  return json_({ status: "ready", service: "kalibra-waitlist" });
+}
+
+// Jalanin sekali dari editor (Run → testSetup) buat ngasih izin + bikin tab "Waitlist".
+function testSetup() {
+  var sheet = getSheet_();
+  Logger.log("OK, tab '" + sheet.getName() + "' siap. Baris terisi: " + sheet.getLastRow());
+}
+
+// Cegah isi sel kebaca sebagai rumus (=, +, -, @) waktu dibuka di Sheets.
+function safe_(v) {
+  return /^[=+\-@]/.test(v) ? "'" + v : v;
 }
 
 function getSheet_() {

@@ -32,14 +32,18 @@ Anchor yang dipakai nav/footer: `#top`, `#kenapa-kalibra`, `#sehari` (Cara kerja
 
 1. Bikin Google Sheet baru, kasih nama "Waitlist Kalibra".
 2. **Extensions → Apps Script**, hapus isi `Code.gs`, tempel isi `apps-script/Code.gs`, Save.
-3. (Disarankan) **Project Settings → Script Properties**, tambah `SECRET` = teks acak.
-4. **Deploy → New deployment → Web app**. Execute as: *Me*. Who has access: *Anyone*. Deploy dan izinkan aksesnya.
-5. Salin URL yang berakhiran `/exec`.
-6. Di Vercel: **Settings → Environment Variables**, isi `WAITLIST_WEBHOOK_URL` (URL tadi) dan `WAITLIST_SECRET` (teks yang sama dengan langkah 3), lalu **Redeploy**.
+3. Pilih fungsi `testSetup` di toolbar → **Run** → izinkan akses (Advanced → Go to … → Allow). Tab `Waitlist` bakal muncul di Sheet.
+4. (Disarankan) **Project Settings → Script Properties**, tambah `SECRET` = teks acak.
+5. **Deploy → New deployment → Web app**. Execute as: *Me*. Who has access: *Anyone*. Deploy.
+6. Salin URL yang berakhiran `/exec`. Buka di browser, harusnya muncul `{"status":"ready",...}`.
+7. Di Vercel: **Settings → Environment Variables**, isi `WAITLIST_WEBHOOK_URL` (URL tadi) dan `WAITLIST_SECRET` (teks yang sama dengan langkah 4), lalu **Redeploy**.
+8. Cek: buka `https://<domain-kamu>/api/waitlist`, harus `{"configured":true,"secret":true}`. Terus coba daftar pakai email kamu sendiri dan lihat barisnya muncul di Sheet.
 
-Sheet bakal keisi kolom `createdAt, email, plan, source`. Email dobel nggak ditulis ulang, pengunjung dapet pesan "udah ada di waitlist".
+Sheet bakal keisi kolom `createdAt, email, plan, source`. Email dobel nggak ditulis ulang, pengunjung dapet pesan "udah terdaftar".
 
-Selama `WAITLIST_WEBHOOK_URL` belum diisi, form tetap jalan dan entrinya cuma muncul di log (Vercel → Logs), jadi jangan lupa diisi sebelum dikumpulin.
+Kalau `WAITLIST_WEBHOOK_URL` belum diisi: di laptop dan preview, form tetap jalan dan entrinya cuma masuk log. Di production, form nampilin "Gagal nyimpen" supaya nggak ada email yang hilang diem-diem.
+
+Kalau `Code.gs` diubah: **Deploy → Manage deployments → Edit → Version: New version** (URL tetap sama).
 
 ## Deploy ke Vercel
 
