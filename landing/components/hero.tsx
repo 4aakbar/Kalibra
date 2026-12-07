@@ -15,6 +15,7 @@ export function Hero() {
   const [tourStep, setTourStep] = useState(0);
   // Last tour slide: the sun grows, the phones move further left and Kibby points at the waitlist button.
   const tourEnd = kibbyOpen && tourStep === TOUR_LAST;
+  const [mobileEnd, setMobileEnd] = useState(false);
 
   const line = (i: number) => ({
     initial: { opacity: 0, y: 24 },
@@ -64,7 +65,7 @@ export function Hero() {
           <motion.div {...line(4)} className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4 short:mt-6">
             <WaitlistButton
               source="hero"
-              className={`btn btn-primary !min-h-[52px] !px-8 ${tourEnd ? "kibby-pointed" : ""}`}
+              className={`btn btn-primary !min-h-[52px] !px-8 ${tourEnd || mobileEnd ? "kibby-pointed" : ""}`}
             />
             <a href="#sehari" className="btn btn-soft !min-h-[52px] !px-8">
               Lihat cara kerja
@@ -90,7 +91,8 @@ export function Hero() {
         {/* Visual: scaled as one block so the composition stays intact.
             On desktop the empty strip left of the chat phone is pulled into the gap
             and the phones may bleed a little past the container on the right. */}
-        <div className="mx-auto h-[400px] w-[350px] sm:h-[512px] sm:w-[448px] lg:mx-0 lg:-ml-[45px] lg:-mr-[30px] lg:h-[488px] lg:w-[448px] xl:-ml-[56px] xl:-mr-[56px] xl:h-[610px] xl:w-[560px] micro:xl:-ml-[49px] micro:xl:h-[537px] micro:xl:w-[493px]">
+        <KibbyTourMobile onEnd={setMobileEnd} />
+        <div className="mx-auto hidden h-[400px] w-[350px] sm:h-[512px] sm:w-[448px] lg:mx-0 lg:block lg:-ml-[45px] lg:-mr-[30px] lg:h-[488px] lg:w-[448px] xl:-ml-[56px] xl:-mr-[56px] xl:h-[610px] xl:w-[560px] micro:xl:-ml-[49px] micro:xl:h-[537px] micro:xl:w-[493px]">
           <div className="relative h-[640px] w-[560px] origin-top-left scale-[0.625] sm:scale-[0.8] xl:scale-100 micro:xl:scale-[0.88]">
             <motion.div
               style={reduce ? undefined : { y: parallax }}
@@ -265,7 +267,6 @@ function KibbyPeek({
   // Keep the bubble (and the arrow right of it) inside the screen on smaller laptops.
   const bubbleLeft = Math.min(sunCenter - BUBBLE_W / 2, 505 - BUBBLE_W);
   const bubbleTop = sunBox.top + sunBox.height + 14;
-  const line = KIBBY_TOUR[step];
 
   return (
     <>
@@ -369,22 +370,7 @@ function KibbyPeek({
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: reduce ? 0 : 0.16 }}
                   >
-                    {line ? (
-                      <>
-                        {line.text}
-                        {line.ex && <em className="font-semibold text-brand">“{line.ex}”</em>}
-                        {line.after}
-                      </>
-                    ) : (
-                      <>
-                        Mau nyobain duluan bareng aku? Tombol{" "}
-                        <span className="text-brand">Gabung waitlist</span> ada di{" "}
-                        <span className="lg:hidden">atas</span>
-                        <span className="hidden lg:inline">sebelah kiri</span> ya!{" "}
-                        <span className="lg:hidden">👆</span>
-                        <span className="hidden lg:inline">👈</span>
-                      </>
-                    )}
+                    <TourText step={step} />
                   </motion.p>
                 </AnimatePresence>
               </div>
@@ -408,17 +394,130 @@ function KibbyPeek({
   );
 }
 
+/** One line of Kibby's tour (or the closing line that points at the waitlist button). */
+function TourText({ step }: { step: number }) {
+  const line = KIBBY_TOUR[step];
+  if (line) {
+    return (
+      <>
+        {line.text}
+        {line.ex && <em className="font-semibold text-brand">“{line.ex}”</em>}
+        {line.after}
+      </>
+    );
+  }
+  return (
+    <>
+      Mau nyobain duluan bareng aku? Tombol <span className="text-brand">Gabung waitlist</span> ada di{" "}
+      <span className="lg:hidden">atas</span>
+      <span className="hidden lg:inline">sebelah kiri</span> ya! <span className="lg:hidden">👆</span>
+      <span className="hidden lg:inline">👈</span>
+    </>
+  );
+}
+
+/**
+ * Phones get no phone mockups: Kibby is already out of the sun and the tour runs right away.
+ * The last "next" starts the tour over.
+ */
+function KibbyTourMobile({ onEnd }: { onEnd: (end: boolean) => void }) {
+  const reduce = useReducedMotion();
+  const [step, setStep] = useState(0);
+  const [pose, setPose] = useState(0);
+  const end = step === TOUR_LAST;
+  const goTo = (next: number) => {
+    setPose((p) => (p + 1 + Math.floor(Math.random() * (POSES.length - 1))) % POSES.length);
+    setStep(next);
+    onEnd(next === TOUR_LAST);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduce ? 0 : 0.6, ease: EASE, delay: reduce ? 0 : 0.5 }}
+      className="relative mx-auto w-full max-w-[420px] lg:hidden"
+    >
+      <motion.div
+        animate={{ scale: end ? 1.1 : 1 }}
+        transition={{ duration: reduce ? 0 : 0.5, ease: EASE }}
+        className="relative mx-auto size-[240px] overflow-hidden rounded-full bg-sun sm:size-[280px]"
+      >
+        <span className="absolute left-[12%] top-[14%] block aspect-[250/270] w-[76%]">
+          <AnimatePresence initial={false}>
+            <motion.span
+              key={POSES[pose]}
+              className="absolute inset-0 block"
+              initial={{ opacity: 0, scale: 0.85, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, transition: { duration: reduce ? 0 : 0.15 } }}
+              transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 20 }}
+            >
+              <Image
+                src={POSES[pose]}
+                alt={pose === 0 ? "Kibby, maskot Kalibra" : ""}
+                fill
+                sizes="220px"
+                className="object-contain object-bottom"
+              />
+            </motion.span>
+          </AnimatePresence>
+        </span>
+      </motion.div>
+
+      <div className="relative mx-12 mt-6">
+        <SpeechBubble tail="top" className="!px-4 !py-3 !text-[15px] !leading-[1.5]">
+          <div aria-live="polite" className="min-h-[4.5em]">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.p
+                key={step}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: reduce ? 0 : 0.16 }}
+              >
+                <TourText step={step} />
+              </motion.p>
+            </AnimatePresence>
+          </div>
+          <span className="sr-only">
+            Slide {step + 1} dari {TOUR_LAST + 1}
+          </span>
+        </SpeechBubble>
+        <TourArrow flat dir="prev" hidden={step === 0} onClick={() => goTo(step - 1)} />
+        <TourArrow
+          flat
+          dir="next"
+          label={end ? "Ulang tur Kibby dari awal" : "Lanjut"}
+          onClick={() => goTo(end ? 0 : step + 1)}
+        />
+      </div>
+    </motion.div>
+  );
+}
+
 function TourArrow({
   dir,
   label,
   hidden = false,
+  flat = false,
   onClick,
 }: {
   dir: "prev" | "next";
   label?: string;
   hidden?: boolean;
+  /** Unscaled layout (phones): fixed size instead of sizes that compensate for the scaled hero composition. */
+  flat?: boolean;
   onClick: () => void;
 }) {
+  const size = flat ? "size-10" : "size-[52px] sm:size-[44px] xl:size-[36px]";
+  const pos = flat
+    ? dir === "prev"
+      ? "-left-12"
+      : "-right-12"
+    : dir === "prev"
+      ? "-left-[64px] sm:-left-[52px] xl:-left-[44px]"
+      : "-right-[64px] sm:-right-[52px] xl:-right-[44px]";
   return (
     <button
       type="button"
@@ -426,9 +525,7 @@ function TourArrow({
       aria-label={label ?? (dir === "prev" ? "Sebelumnya" : "Lanjut")}
       tabIndex={hidden ? -1 : 0}
       aria-hidden={hidden || undefined}
-      className={`absolute top-1/2 grid size-[52px] -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/70 text-ink/60 shadow-[0_2px_10px_rgba(27,23,64,0.12)] backdrop-blur-sm transition-[opacity,color,background-color] duration-200 hover:bg-white/90 hover:text-brand focus-visible:outline-[3px] focus-visible:outline-brand sm:size-[44px] xl:size-[36px] ${
-        dir === "prev" ? "-left-[64px] sm:-left-[52px] xl:-left-[44px]" : "-right-[64px] sm:-right-[52px] xl:-right-[44px]"
-      } ${hidden ? "pointer-events-none opacity-0" : "opacity-100"}`}
+      className={`absolute top-1/2 grid ${size} ${pos} -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/70 text-ink/60 shadow-[0_2px_10px_rgba(27,23,64,0.12)] backdrop-blur-sm transition-[opacity,color,background-color] duration-200 hover:bg-white/90 hover:text-brand focus-visible:outline-[3px] focus-visible:outline-brand ${hidden ? "pointer-events-none opacity-0" : "opacity-100"}`}
     >
       <svg viewBox="0 0 20 20" className="size-1/2" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         {dir === "prev" ? <path d="M12.5 4.5 7 10l5.5 5.5" /> : <path d="M7.5 4.5 13 10l-5.5 5.5" />}
