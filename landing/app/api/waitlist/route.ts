@@ -6,8 +6,22 @@
  * web app (see landing/apps-script/Code.gs). Its URL lives in the Vercel
  * env var WAITLIST_WEBHOOK_URL, never in code.
  *
- * Responses: 200 {status:"ok"|"exists"}, 400 invalid email, 500 save failed.
+ * Responses: 200 {status:"ok"|"exists"}, 400 invalid email, 500 save failed,
+ * 503 not configured (production only, so signups are never silently lost).
+ *
+ * GET /api/waitlist → {configured, secret} to check the Vercel env vars
+ * without submitting anything.
  */
+
+export async function GET() {
+  return Response.json(
+    {
+      configured: Boolean(process.env.WAITLIST_WEBHOOK_URL),
+      secret: Boolean(process.env.WAITLIST_SECRET),
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PLANS = new Set(["gratis", "pro", "fakultas"]);
@@ -38,8 +52,12 @@ export async function POST(request: Request) {
   const url = process.env.WAITLIST_WEBHOOK_URL;
 
   if (!url) {
-    // Not configured yet: keep the form usable and leave a trace in the logs.
     console.warn("[waitlist] WAITLIST_WEBHOOK_URL belum diisi. Entry:", JSON.stringify(entry));
+    // On the live site, say it failed instead of pretending the email was saved.
+    if (process.env.VERCEL_ENV === "production") {
+      return Response.json({ status: "error", reason: "not_configured" }, { status: 503 });
+    }
+    // Local dev / preview: keep the form usable, entry only goes to the logs.
     return Response.json({ status: "ok", stored: "log" });
   }
 
@@ -51,6 +69,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({ ...entry, secret: process.env.WAITLIST_SECRET ?? "" }),
       redirect: "follow",
       cache: "no-store",
+      signal: AbortSignal.timeout(15000),
     });
     const data = (await res.json().catch(() => null)) as { status?: string } | null;
     if (!res.ok || !data || (data.status !== "ok" && data.status !== "exists")) {
