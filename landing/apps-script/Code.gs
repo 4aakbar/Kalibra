@@ -11,6 +11,9 @@
  * 5. Salin URL web app (berakhiran /exec) → tempel di env Vercel WAITLIST_WEBHOOK_URL.
  * 6. Redeploy project di Vercel.
  *
+ * Kalau script-nya dibikin terpisah (bukan dari menu Extensions di Sheet), tambah juga
+ * Script Property SHEET_ID = ID Sheet (bagian URL di antara /d/ dan /edit).
+ *
  * Kalau kode ini diubah, Deploy → Manage deployments → Edit → Version: New version.
  */
 
@@ -75,7 +78,9 @@ function safe_(v) {
 }
 
 function getSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  // Script yang nempel di Sheet pakai Sheet itu; script terpisah pakai Script Property SHEET_ID.
+  var id = PropertiesService.getScriptProperties().getProperty("SHEET_ID");
+  var ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
