@@ -152,8 +152,9 @@ export function Hero() {
  * sun grows again and Kibby points at the waitlist button.
  * All coordinates are in the 560×640 hero composition.
  */
-const HINT_VISIBLE_MS = 4000; // the "psst" hint stays about 4 seconds
-const DEMO_DONE = "kalibra:hero-demo-done"; // fired once the chat demo in the phone finishes
+const HINT_DELAY_MS = 1200; // first "psst" shortly after the hero lands
+const HINT_VISIBLE_MS = 5000; // then it blinks: visible ~5 s…
+const HINT_HIDDEN_MS = 2000; // …hidden ~2 s, on repeat while Kibby is tucked away
 const TOUR_LAST = KIBBY_TOUR.length; // index of the closing slide (after the tour lines)
 const POSES = [
   "/kibby-melambai-hd.png",
@@ -184,19 +185,20 @@ function KibbyPeek({
   const [pose, setPose] = useState(0);
   const zTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(zTimer.current), []);
-  // The "psst" hint shows up once the phone's chat demo is done, stays a few seconds, then goes away for good.
+  // The "psst" hint is there from the start and blinks on an interval (longer on than off).
   const [hint, setHint] = useState(false);
   useEffect(() => {
-    let hide: ReturnType<typeof setTimeout> | undefined;
+    let timer: ReturnType<typeof setTimeout>;
     const show = () => {
       setHint(true);
-      hide = setTimeout(() => setHint(false), HINT_VISIBLE_MS);
+      timer = setTimeout(hide, HINT_VISIBLE_MS);
     };
-    window.addEventListener(DEMO_DONE, show, { once: true });
-    return () => {
-      window.removeEventListener(DEMO_DONE, show);
-      clearTimeout(hide);
+    const hide = () => {
+      setHint(false);
+      timer = setTimeout(show, HINT_HIDDEN_MS);
     };
+    timer = setTimeout(show, HINT_DELAY_MS);
+    return () => clearTimeout(timer);
   }, []);
   // Below xl the composition is scaled down, so the big sun sits a bit further left to stay on screen.
   const [narrow, setNarrow] = useState(false);
@@ -610,12 +612,7 @@ function useChatDemo() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const done = () => window.dispatchEvent(new Event(DEMO_DONE));
-    if (reduce) {
-      // No demo to wait for: let the hint appear after the phones land.
-      const id = setTimeout(done, 1200);
-      return () => clearTimeout(id);
-    }
+    if (reduce) return;
     let cancelled = false;
     const wait = (ms: number) =>
       new Promise<void>((res) => {
@@ -662,7 +659,6 @@ function useChatDemo() {
       await wait(1500);
       if (cancelled) return;
       setPhase(8);
-      done();
     })();
     return () => {
       cancelled = true;
