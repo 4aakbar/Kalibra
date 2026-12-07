@@ -152,9 +152,7 @@ export function Hero() {
  * sun grows again and Kibby points at the waitlist button.
  * All coordinates are in the 560×640 hero composition.
  */
-const HINT_DELAY_MS = 1200; // first "psst" shortly after the hero lands
-const HINT_VISIBLE_MS = 5000; // then it blinks: visible ~5 s…
-const HINT_HIDDEN_MS = 2000; // …hidden ~2 s, on repeat while Kibby is tucked away
+const HINT_DELAY_MS = 3000; // the "psst" chip appears 3 s after the page loads
 const TOUR_LAST = KIBBY_TOUR.length; // index of the closing slide (after the tour lines)
 const POSES = [
   "/kibby-melambai-hd.png",
@@ -185,19 +183,10 @@ function KibbyPeek({
   const [pose, setPose] = useState(0);
   const zTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(zTimer.current), []);
-  // The "psst" hint is there from the start and blinks on an interval (longer on than off).
+  // The "psst" hint appears after 3 s and stays until Kibby is opened for the first time; after that it never returns.
   const [hint, setHint] = useState(false);
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    const show = () => {
-      setHint(true);
-      timer = setTimeout(hide, HINT_VISIBLE_MS);
-    };
-    const hide = () => {
-      setHint(false);
-      timer = setTimeout(show, HINT_HIDDEN_MS);
-    };
-    timer = setTimeout(show, HINT_DELAY_MS);
+    const timer = setTimeout(() => setHint(true), HINT_DELAY_MS);
     return () => clearTimeout(timer);
   }, []);
   // Below xl the composition is scaled down, so the big sun sits a bit further left to stay on screen.
@@ -315,7 +304,7 @@ function KibbyPeek({
 
       {/* Hint chip, up and to the right of Kibby's head, with a tail pointing at Kibby */}
       <AnimatePresence>
-        {!open && hint && (
+        {!open && !toggled && hint && (
           <motion.button
             type="button"
             tabIndex={-1}
